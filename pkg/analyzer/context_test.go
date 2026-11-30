@@ -4,6 +4,7 @@
 package analyzer
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/csnp/cryptoscan/pkg/types"
@@ -277,5 +278,14 @@ func TestDetectCryptoContext(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// Regression: strings.ToLower can expand the byte length (e.g. 'İ' -> 'i' +
+// combining dot), so a match position in lineLower can exceed len(line).
+func TestUnicodeLineDoesNotPanic(t *testing.T) {
+	line := "İ" + strings.Repeat("x", 200) + " rsa"
+	for _, fn := range []func(string, string) bool{IsURLOrPath, IsVariableOrFunctionName} {
+		fn(line, "rsa") // must not panic
 	}
 }

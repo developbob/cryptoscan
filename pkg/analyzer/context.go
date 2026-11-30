@@ -151,14 +151,16 @@ func IsURLOrPath(line, match string) bool {
 	}
 
 	// Check if match is part of a file path
-	// Look for path separators before/after the match
+	// Look for path separators before/after the match.
+	// Index lineLower, not line: strings.ToLower can change the byte length
+	// (e.g. 'İ'), so pos is only valid inside lineLower.
 	beforeMatch := ""
 	if pos > 0 {
-		beforeMatch = line[max(0, pos-20):pos]
+		beforeMatch = lineLower[max(0, pos-20):pos]
 	}
 	afterMatch := ""
-	if pos+len(match) < len(line) {
-		afterMatch = line[pos+len(match) : min(len(line), pos+len(match)+20)]
+	if pos+len(matchLower) < len(lineLower) {
+		afterMatch = lineLower[pos+len(matchLower) : min(len(lineLower), pos+len(matchLower)+20)]
 	}
 
 	// Path indicators - must have actual path separator
@@ -205,23 +207,24 @@ func IsVariableOrFunctionName(line, match string) bool {
 		return false
 	}
 
-	// Check character before match (if exists)
+	// Check character before match (if exists); index lineLower because pos was
+	// computed on it (ToLower can change the byte length).
 	if pos > 0 {
-		charBefore := line[pos-1]
+		charBefore := lineLower[pos-1]
 		// If preceded by a letter, it's part of an identifier
-		if (charBefore >= 'a' && charBefore <= 'z') || (charBefore >= 'A' && charBefore <= 'Z') {
+		if charBefore >= 'a' && charBefore <= 'z' {
 			return true
 		}
 	}
 
 	// Check character after match (if exists)
-	endPos := pos + len(match)
-	if endPos < len(line) {
-		charAfter := line[endPos]
+	endPos := pos + len(matchLower)
+	if endPos < len(lineLower) {
+		charAfter := lineLower[endPos]
 		// If followed by a letter (not just typical suffixes), might be identifier
-		if (charAfter >= 'a' && charAfter <= 'z') || (charAfter >= 'A' && charAfter <= 'Z') {
+		if charAfter >= 'a' && charAfter <= 'z' {
 			// Exception: common crypto suffixes that indicate actual usage
-			afterStr := strings.ToLower(line[endPos:min(len(line), endPos+10)])
+			afterStr := lineLower[endPos:min(len(lineLower), endPos+10)]
 			validSuffixes := []string{"key", "cert", "sign", "encrypt", "decrypt", "hash"}
 			for _, suffix := range validSuffixes {
 				if strings.HasPrefix(afterStr, suffix) {
