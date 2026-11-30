@@ -1,0 +1,3230 @@
+  Scanning... (findings appear as discovered)
+
+  [INFO] #1   ML-KEM Key Encapsul... ...scan/crypto-samples/pqc_algorithms.py:5   
+  [INFO] #2   Post-Quantum Crypto... ...scan/crypto-samples/pqc_algorithms.py:7   
+  [INFO] #3   Post-Quantum Crypto... ...oscan/crypto-samples/hybrid_crypto.js:5   
+  [LOW] #4   Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:18 [!]
+  [LOW] #5   Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:19 [!]
+  [INFO] #6   Argon2                 ...oscan/crypto-samples/macs_and_kdfs.go:14 [~]
+  [INFO] #7   ML-KEM Key Encapsul... ...scan/crypto-samples/pqc_algorithms.py:10   
+  [INFO] #8   Post-Quantum Crypto... ...scan/crypto-samples/pqc_algorithms.py:10   
+  [MEDIUM] #9   MD5 Hash Function      ...scan/crypto-samples/crypto_samples.go:21 [!]
+  [INFO] #10  Hybrid Key Exchange    ...oscan/crypto-samples/hybrid_crypto.js:11   
+  [INFO] #11  bcrypt                 ...oscan/crypto-samples/macs_and_kdfs.go:15 [~]
+  [LOW] #12  RSA Algorithm          ...scan/crypto-samples/crypto_samples.go:23 [!]
+  [INFO] #13  HKDF                   ...oscan/crypto-samples/macs_and_kdfs.go:16 [~]
+  [LOW] #14  SHA-1 Hash Function    ...scan/crypto-samples/crypto_samples.go:24 [!]
+  [HIGH] #15  Elliptic Curve Cryp... ...oscan/crypto-samples/hybrid_crypto.js:13 [!]
+  [INFO] #16  PBKDF2                 ...oscan/crypto-samples/macs_and_kdfs.go:17 [~]
+  [INFO] #17  ML-KEM Key Encapsul... ...scan/crypto-samples/pqc_algorithms.py:15   
+  [INFO] #18  Post-Quantum Crypto... ...scan/crypto-samples/pqc_algorithms.py:15   
+  [INFO] #19  bcrypt                 ...scan/crypto-samples/crypto_samples.go:31 [~]
+  [INFO] #20  ML-DSA Digital Sign... ...scan/crypto-samples/pqc_algorithms.py:22   
+  [INFO] #21  Post-Quantum Crypto... ...scan/crypto-samples/pqc_algorithms.py:22   
+  [INFO] #22  ChaCha20-Poly1305      ...scan/crypto-samples/crypto_samples.go:32 [~]
+  [INFO] #23  ML-KEM Key Encapsul... ...oscan/crypto-samples/hybrid_crypto.js:17   
+  [INFO] #24  ML-KEM Key Encapsul... ...oscan/crypto-samples/hybrid_crypto.js:17   
+  [INFO] #25  Post-Quantum Crypto... ...oscan/crypto-samples/hybrid_crypto.js:17   
+  [HIGH] #26  RSA Algorithm          ...scan/crypto-samples/crypto_samples.py:12 [!]
+  [HIGH] #27  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.py:12 [!]
+  [INFO] #28  ML-KEM Key Encapsul... ...oscan/crypto-samples/hybrid_crypto.js:18   
+  [HIGH] #29  RSA Algorithm          ...can/crypto-samples/CryptoSamples.java:28 [!]
+  [INFO] #30  ML-KEM Key Encapsul... ...scan/crypto-samples/crypto_samples.go:41   
+  [INFO] #31  ML-DSA Digital Sign... ...scan/crypto-samples/pqc_algorithms.py:28   
+  [INFO] #32  Post-Quantum Crypto... ...scan/crypto-samples/pqc_algorithms.py:28   
+  [HIGH] #33  RSA Algorithm          ...scan/crypto-samples/crypto_samples.go:42 [!]
+  [INFO] #34  SLH-DSA Hash-Based ... ...scan/crypto-samples/pqc_algorithms.py:35   
+  [INFO] #35  Post-Quantum Crypto... ...scan/crypto-samples/pqc_algorithms.py:35   
+  [HIGH] #36  RSA Algorithm          ...scan/crypto-samples/crypto_samples.go:44 [!]
+  [INFO] #37  SLH-DSA Hash-Based ... ...scan/crypto-samples/pqc_algorithms.py:38   
+  [INFO] #38  Post-Quantum Crypto... ...scan/crypto-samples/pqc_algorithms.py:38   
+  [HIGH] #39  RSA Algorithm          ...scan/crypto-samples/crypto_samples.py:24 [!]
+  [HIGH] #40  RSA Algorithm          ...scan/crypto-samples/crypto_samples.py:25 [!]
+  [INFO] #41  Poly1305               ...oscan/crypto-samples/hybrid_crypto.js:36 [~]
+  [INFO] #42  ChaCha20-Poly1305      ...oscan/crypto-samples/hybrid_crypto.js:36 [~]
+  [INFO] #43  ChaCha20 Stream Cipher ...oscan/crypto-samples/hybrid_crypto.js:36 [~]
+  [HIGH] #44  RSA Algorithm          ...can/crypto-samples/CryptoSamples.java:37 [!]
+  [INFO] #45  ML-KEM Key Encapsul... ...scan/crypto-samples/pqc_algorithms.py:45   
+  [INFO] #46  ML-KEM Key Encapsul... ...scan/crypto-samples/pqc_algorithms.py:45   
+  [HIGH] #47  RSA Algorithm          ...scan/crypto-samples/crypto_samples.go:52 [!]
+  [HIGH] #48  RSA Algorithm          ...scan/crypto-samples/crypto_samples.go:54 [!]
+  [HIGH] #49  RSA Algorithm          ...scan/crypto-samples/crypto_samples.py:34 [!]
+  [CRITICAL] #50  RSA-1024 Key Size      ...scan/crypto-samples/crypto_samples.py:34 [!]
+  [HIGH] #51  RSA Algorithm          ...scan/crypto-samples/crypto_samples.py:35 [!]
+  [HIGH] #52  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:59 [!]
+  [INFO] #53  ML-KEM Key Encapsul... ...scan/crypto-samples/pqc_algorithms.py:53   
+  [LOW] #54  Hardcoded Key Size     ...scan/crypto-samples/crypto_samples.py:37   
+  [HIGH] #55  Elliptic Curve Cryp... ...can/crypto-samples/CryptoSamples.java:48 [!]
+  [HIGH] #56  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:60 [!]
+  [INFO] #57  HKDF                   ...scan/crypto-samples/pqc_algorithms.py:55 [~]
+  [INFO] #58  KMAC                   ...oscan/crypto-samples/macs_and_kdfs.go:66   
+  [INFO] #59  AES-GCM Authenticat... ...oscan/crypto-samples/hybrid_crypto.js:59 [~]
+  [INFO] #60  KMAC                   ...oscan/crypto-samples/macs_and_kdfs.go:67   
+  [INFO] #61  HKDF                   ...scan/crypto-samples/pqc_algorithms.py:56 [~]
+  [INFO] #62  HKDF                   ...scan/crypto-samples/pqc_algorithms.py:56 [~]
+  [HIGH] #63  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.py:43 [!]
+  [INFO] #64  KMAC                   ...oscan/crypto-samples/macs_and_kdfs.go:68   
+  [INFO] #65  XMSS Stateful Signa... ...scan/crypto-samples/pqc_algorithms.py:63   
+  [INFO] #66  Post-Quantum Crypto... ...scan/crypto-samples/pqc_algorithms.py:63   
+  [HIGH] #67  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.py:44 [!]
+  [HIGH] #68  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:65 [!]
+  [HIGH] #69  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:65 [!]
+  [INFO] #70  LMS/HSS Stateful Si... ...scan/crypto-samples/pqc_algorithms.py:66   
+  [HIGH] #71  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:66 [!]
+  [INFO] #72  LMS/HSS Stateful Si... ...scan/crypto-samples/pqc_algorithms.py:67   
+  [INFO] #73  LMS/HSS Stateful Si... ...scan/crypto-samples/pqc_algorithms.py:67   
+  [HIGH] #74  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.py:48 [!]
+  [HIGH] #75  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:70 [!]
+  [HIGH] #76  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.py:49 [!]
+  [HIGH] #77  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:71 [!]
+  [INFO] #78  TLS Configuration      ...oscan/crypto-samples/hybrid_crypto.js:80 [~]
+  [INFO] #79  HKDF                   ...oscan/crypto-samples/macs_and_kdfs.go:82 [~]
+  [INFO] #80  TLS Configuration      ...oscan/crypto-samples/hybrid_crypto.js:81 [~]
+  [HIGH] #81  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.py:53 [!]
+  [HIGH] #82  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:75 [!]
+  [HIGH] #83  Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:76 [!]
+  [INFO] #84  AES-GCM Authenticat... ...can/crypto-samples/CryptoSamples.java:71 [~]
+  [INFO] #85  AES-GCM Authenticat... ...scan/crypto-samples/crypto_samples.py:62 [~]
+  [INFO] #86  PBKDF2                 ...oscan/crypto-samples/macs_and_kdfs.go:94 [~]
+  [INFO] #87  ML-DSA Digital Sign... ...oscan/crypto-samples/hybrid_crypto.js:99   
+  [INFO] #88  Post-Quantum Crypto... ...oscan/crypto-samples/hybrid_crypto.js:99   
+  [HIGH] #89  Elliptic Curve Cryp... ...oscan/crypto-samples/hybrid_crypto.js:104 [!]
+  [INFO] #90  Argon2                 ...oscan/crypto-samples/macs_and_kdfs.go:103 [~]
+  [INFO] #91  ML-DSA Digital Sign... ...oscan/crypto-samples/hybrid_crypto.js:105   
+  [LOW] #92  Elliptic Curve Cryp... ...oscan/crypto-samples/hybrid_crypto.js:106 [!]
+  [INFO] #93  ML-DSA Digital Sign... ...oscan/crypto-samples/hybrid_crypto.js:106   
+  [INFO] #94  Composite Digital S... ...oscan/crypto-samples/hybrid_crypto.js:106   
+  [INFO] #95  Hybrid Key Exchange    ...oscan/crypto-samples/hybrid_crypto.js:111   
+  [INFO] #96  bcrypt                 ...oscan/crypto-samples/macs_and_kdfs.go:111 [~]
+  [CRITICAL] #97  MD5 Hash Function      ...can/crypto-samples/CryptoSamples.java:96 [!]
+  [CRITICAL] #98  MD5 Hash Function      ...scan/crypto-samples/crypto_samples.py:83 [!]
+  [CRITICAL] #99  MD5 Hash Function      ...scan/crypto-samples/crypto_samples.py:84 [!]
+  [HIGH] #100 SHA-1 Hash Function    ...can/crypto-samples/CryptoSamples.java:104 [!]
+  [INFO] #101 ChaCha20-Poly1305      ...scan/crypto-samples/crypto_samples.go:117 [~]
+  [HIGH] #102 SHA-1 Hash Function    ...scan/crypto-samples/crypto_samples.py:88 [!]
+  [HIGH] #103 SHA-1 Hash Function    ...scan/crypto-samples/crypto_samples.py:89 [!]
+  [CRITICAL] #104 MD5 Hash Function      ...scan/crypto-samples/crypto_samples.go:137 [!]
+  [HIGH] #105 Triple DES Algorithm   ...scan/crypto-samples/crypto_samples.py:95 [!]
+  [HIGH] #106 SHA-1 Hash Function    ...scan/crypto-samples/crypto_samples.go:144 [!]
+  [MEDIUM] #107 DES Algorithm          ...can/crypto-samples/CryptoSamples.java:121 [!]
+  [LOW] #108 Triple DES Algorithm   ...can/crypto-samples/CryptoSamples.java:121 [!]
+  [CRITICAL] #109 DES Algorithm          ...scan/crypto-samples/crypto_samples.go:151 [!]
+  [HIGH] #110 Triple DES Algorithm   ...scan/crypto-samples/crypto_samples.go:162 [!]
+  [HIGH] #111 Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.py:127 [!]
+  [HIGH] #112 Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.py:129 [!]
+  [INFO] #113 bcrypt                 ...scan/crypto-samples/crypto_samples.go:188 [~]
+  [INFO] #114 bcrypt                 ...scan/crypto-samples/crypto_samples.go:188 [~]
+  [HIGH] #115 RSA Algorithm          ...can/crypto-samples/CryptoSamples.java:162 [!]
+  [HIGH] #116 Elliptic Curve Cryp... ...can/crypto-samples/CryptoSamples.java:162 [!]
+  [HIGH] #117 RSA Algorithm          ...scan/crypto-samples/crypto_samples.py:136 [!]
+  [HIGH] #118 Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.py:136 [!]
+  [HIGH] #119 Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:231 [!]
+  [INFO] #120 AES-GCM Authenticat... ...scan/crypto-samples/crypto_samples.go:232 [~]
+  [HIGH] #121 Elliptic Curve Cryp... ...scan/crypto-samples/crypto_samples.go:233 [!]
+
+  Scan complete: 110 findings in 6 files (15ms)
+  The list above has 121 matches.
+  11 repeat a match of the same kind on the same line and are counted with it.
+
+
+╔═══════════════════════════════════════════════════════════════╗
+║              CRYPTOGRAPHIC SCAN RESULTS                       ║
+║                    QRAMM CryptoScan                           ║
+╚═══════════════════════════════════════════════════════════════╝
+
+┌─ QUANTUM MIGRATION READINESS ──────────────────────────────────┐
+│  Score: █████████░░░░░░░░░░░░░░░░ 37.5% [CRITICAL]│
+│  Method: (safe 32 + 0.8 x hybrid 3 + 0.3 x partial 23)          │
+│          / 110 findings, as a percentage. Every finding counts  │
+│          once; test and example files count the same as         │
+│          production code.                                       │
+│─────────────────────────────────────────────────────────────────│
+│  INVENTORY (findings by migration status)                      │
+│    ✓ Safe (PQC):        32       ✗ Vulnerable:    39      │
+│    ◐ Hybrid:            3        [!] Critical:      13      │
+│    ◑ Partial:           23       Total:          110     │
+│─────────────────────────────────────────────────────────────────│
+│  QRAMM DIMENSION 1: Cryptographic Visibility & Inventory (CVI) │
+│    Practice 1.1 Discovery:   Level 3/5 ●●●○○                    │
+│    Practice 1.2 Assessment:  Level 3/5 ●●●○○                    │
+│    Practice 1.3 Mapping:     Level 3/5 ●●●○○                    │
+│─────────────────────────────────────────────────────────────────│
+│  TOP PRIORITY FILES                                            │
+│    1. ...scan/crypto-samples/crypto_samples.go   (29 findings)  │
+│    2. ...scan/crypto-samples/crypto_samples.py   (21 findings)  │
+│    3. ...can/crypto-samples/CryptoSamples.java   (8 findings)  │
+│─────────────────────────────────────────────────────────────────│
+│  RECOMMENDATIONS                                               │
+│    • CRITICAL: Remove broken algorithms (MD5, SHA-1, DES, RC4)...│
+│    • Plan migration from quantum-vulnerable algorithms to PQC ...│
+└─────────────────────────────────────────────────────────────────┘
+
+┌─ Scan Information ─────────────────────────────────────────────┐
+│ Target:   crypto-samples                                      │
+│ Time:     2026-10-18 09:49:33                                 │
+│ Duration: 15ms                                                │
+│ Scanned:  6 files • 873 lines • 26.3 KB                       │
+│ Speed:    393 files/sec • 1.7 MB/sec                          │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─ Summary ───────────────────────────────────────────────────────┐
+│  Total Findings: 110                                            │
+└─────────────────────────────────────────────────────────────────┘
+
+  Severity Breakdown:
+    ● CRITICAL     6 ██████
+    ● HIGH        39 ██████████████████████████████
+    ● MEDIUM       2 ██
+    ● LOW          6 ██████
+    ● INFO        57 ██████████████████████████████
+
+  21 finding(s) withheld as documentation, log or comment text.
+  Show them with: cryptoscan scan crypto-samples --include-narrative
+
+  Findings by context:
+    comment        12 withheld (--include-narrative shows them)
+    log-message     9 withheld (--include-narrative shows them)
+    operational   110 reported
+  Context is decided by the scanner's rules, not by a model.
+
+  Quantum Risk Assessment (findings by quantum risk):
+    [!] 52 quantum-vulnerable findings require migration planning
+    ◆ VULNERABLE   52
+    ◇ PARTIAL      22
+    ✓ SAFE         35
+    ? UNKNOWN      1
+      Total        110
+    The migration readiness box above counts the same findings by
+    migration status, which also weighs hybrid use and algorithms that
+    are already broken, so its rows differ from these.
+
+  Categories Found:
+    ├─ Symmetric Encryption     7
+    ├─ Key Derivation Function  12
+    ├─ Message Authentication Code 4
+    ├─ Post-Quantum Cryptography 18
+    ├─ TLS/SSL                  2
+    ├─ Weak Key Size            1
+    ├─ Asymmetric Encryption    37
+    ├─ Configuration            1
+    ├─ PQC Library Import       11
+    ├─ Hybrid Cryptography      3
+    ├─ Broken Hash              5
+    ├─ Deprecated Algorithm     4
+    ├─ Deprecated Hash          5
+
+╔═══════════════════════════════════════════════════════════════╗
+║                      DETAILED FINDINGS                        ║
+╚═══════════════════════════════════════════════════════════════╝
+
+  ┌── Finding #1 [CRITICAL]
+  │ Type: MD5 Hash Function
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java:96
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     93      * Hash with MD5 - BROKEN (collision attacks exist)
+  │ │     94      */
+  │ │     95     public static byte[] hashMD5(byte[] data) throws Exception {
+  │ │ →   96         MessageDigest md = MessageDigest.getInstance("MD5");
+  │ │     97         return md.digest(data);
+  │ │     98     }
+  │ │     99 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: MessageDigest md = MessageDigest.getInstance("MD5
+  │ Algorithm: MD5
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   MD5 detected. MD5 is cryptographically broken with practical collision attacks.
+  │ Remediation:
+  │   Replace with SHA-256 or SHA-3 for integrity, or use HMAC for authentication.
+  │ Fix: Replace MessageDigest.getInstance("MD5") with MessageDigest.getInstance("SHA-256")
+  │ Verify: sed -n '96p' /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java
+  │ Impact: Broken by classical attacks today: practical collisions let an attacker create different data with the same MD5 hash, without a quantum computer.
+  │ Effort: Low
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #2 [CRITICAL]
+  │ Type: MD5 Hash Function
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:137
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    134 // HashMD5 uses MD5 - BROKEN (collision attacks exist)
+  │ │    135 // Remediation: Use SHA-256 or SHA-3
+  │ │    136 func HashMD5(data []byte) []byte {
+  │ │ →  137 	hash := md5.Sum(data)
+  │ │    138 	return hash[:]
+  │ │    139 }
+  │ │    140 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: md5
+  │ Algorithm: MD5
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   MD5 detected. MD5 is cryptographically broken with practical collision attacks.
+  │ Remediation:
+  │   Replace with SHA-256 or SHA-3 for integrity, or use HMAC for authentication.
+  │ Fix: Replace md5.Sum(data) with sha256.Sum256(data) from crypto/sha256
+  │ Verify: sed -n '137p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Broken by classical attacks today: practical collisions let an attacker create different data with the same MD5 hash, without a quantum computer.
+  │ Effort: Low
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #3 [CRITICAL]
+  │ Type: DES Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:151
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    148 // EncryptDES uses DES - BROKEN (56-bit key is trivially brute-forced)
+  │ │    149 // Remediation: Use AES-256
+  │ │    150 func EncryptDES(key, plaintext []byte) ([]byte, error) {
+  │ │ →  151 	block, err := des.NewCipher(key)
+  │ │    152 	if err != nil {
+  │ │    153 		return nil, err
+  │ │    154 	}
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: des.NewCipher(
+  │ Algorithm: DES
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   DES (56-bit) detected. DES is completely broken and must not be used.
+  │ Remediation:
+  │   Replace with AES-256-GCM immediately.
+  │ Fix: Replace des.NewCipher(key) with aes.NewCipher(key) on a 32-byte key, wrapped in cipher.NewGCM
+  │ Verify: sed -n '151p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Broken by classical attacks today: its 56-bit key can be recovered by brute force, without a quantum computer.
+  │ Effort: Medium
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #4 [CRITICAL]
+  │ Type: RSA-1024 Key Size
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:34
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     31 
+  │ │     32 
+  │ │     33 def generate_weak_rsa_key():
+  │ │ →   34     """Generate weak RSA-1024 key - CRITICAL (classically weak)"""
+  │ │     35     return rsa.generate_private_key(
+  │ │     36         public_exponent=65537,
+  │ │     37         key_size=1024,  # Too small!
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: RSA-1024
+  │ Algorithm: RSA (1024-bit)
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   RSA-1024 is considered weak even against classical attacks. NIST deprecated 1024-bit RSA in 2013.
+  │ Remediation:
+  │   Immediately upgrade to RSA-3072 minimum, or preferably migrate to ML-KEM.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '34p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Data protected by this algorithm is vulnerable to harvest-now-decrypt-later attacks
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #5 [CRITICAL]
+  │ Type: MD5 Hash Function
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:83
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     80 # ============================================================================
+  │ │     81 
+  │ │     82 def hash_md5(data: bytes) -> bytes:
+  │ │ →   83     """Hash with MD5 - BROKEN (collision attacks exist)"""
+  │ │     84     return hashlib.md5(data).digest()
+  │ │     85 
+  │ │     86 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: MD5
+  │ Algorithm: MD5
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   MD5 detected. MD5 is cryptographically broken with practical collision attacks.
+  │ Remediation:
+  │   Replace with SHA-256 or SHA-3 for integrity, or use HMAC for authentication.
+  │ Fix: Replace hashlib.md5() with hashlib.sha256()
+  │ Verify: sed -n '83p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Broken by classical attacks today: practical collisions let an attacker create different data with the same MD5 hash, without a quantum computer.
+  │ Effort: Low
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #6 [CRITICAL]
+  │ Type: MD5 Hash Function
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:84
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     81 
+  │ │     82 def hash_md5(data: bytes) -> bytes:
+  │ │     83     """Hash with MD5 - BROKEN (collision attacks exist)"""
+  │ │ →   84     return hashlib.md5(data).digest()
+  │ │     85 
+  │ │     86 
+  │ │     87 def hash_sha1(data: bytes) -> bytes:
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: hashlib.md5
+  │ Algorithm: MD5
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   MD5 detected. MD5 is cryptographically broken with practical collision attacks.
+  │ Remediation:
+  │   Replace with SHA-256 or SHA-3 for integrity, or use HMAC for authentication.
+  │ Fix: Replace hashlib.md5() with hashlib.sha256()
+  │ Verify: sed -n '84p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Broken by classical attacks today: practical collisions let an attacker create different data with the same MD5 hash, without a quantum computer.
+  │ Effort: Low
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #7 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:42
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     39 
+  │ │     40 // GenerateRSAKey generates an RSA key pair - QUANTUM VULNERABLE
+  │ │     41 // Remediation: Migrate to ML-KEM (FIPS 203) for key encapsulation
+  │ │ →   42 func GenerateRSAKey() (*rsa.PrivateKey, error) {
+  │ │     43 	// RSA-2048 is quantum vulnerable
+  │ │     44 	privateKey, err := rsa.GenerateKey(rand.Reader, 2048)
+  │ │     45 	if err != nil {
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: rsa
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: HIGH
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '42p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #8 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:52
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     49 }
+  │ │     50 
+  │ │     51 // GenerateWeakRSAKey uses 1024-bit RSA - CRITICAL (weak even classically)
+  │ │ →   52 func GenerateWeakRSAKey() (*rsa.PrivateKey, error) {
+  │ │     53 	// RSA-1024 is weak and should never be used
+  │ │     54 	return rsa.GenerateKey(rand.Reader, 1024)
+  │ │     55 }
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: rsa
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: HIGH
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '52p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #9 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:59
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     56 
+  │ │     57 // GenerateECDSAKey generates an ECDSA key - QUANTUM VULNERABLE
+  │ │     58 // Remediation: Migrate to ML-DSA (FIPS 204) for signatures
+  │ │ →   59 func GenerateECDSAKey() (*ecdsa.PrivateKey, error) {
+  │ │     60 	return ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+  │ │     61 }
+  │ │     62 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ecdsa
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: HIGH
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '59p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #10 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:65
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     62 
+  │ │     63 // GenerateEd25519Key generates an Ed25519 key pair - QUANTUM VULNERABLE
+  │ │     64 // Remediation: Migrate to ML-DSA (FIPS 204) for signatures
+  │ │ →   65 func GenerateEd25519Key() (ed25519.PublicKey, ed25519.PrivateKey, error) {
+  │ │     66 	return ed25519.GenerateKey(rand.Reader)
+  │ │     67 }
+  │ │     68 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: HIGH
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '65p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #11 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:70
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     67 }
+  │ │     68 
+  │ │     69 // SignWithEd25519 signs data using Ed25519 - QUANTUM VULNERABLE
+  │ │ →   70 func SignWithEd25519(privateKey ed25519.PrivateKey, message []byte) []byte {
+  │ │     71 	return ed25519.Sign(privateKey, message)
+  │ │     72 }
+  │ │     73 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: HIGH
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '70p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #12 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:75
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     72 }
+  │ │     73 
+  │ │     74 // VerifyEd25519 verifies an Ed25519 signature - QUANTUM VULNERABLE
+  │ │ →   75 func VerifyEd25519(publicKey ed25519.PublicKey, message, sig []byte) bool {
+  │ │     76 	return ed25519.Verify(publicKey, message, sig)
+  │ │     77 }
+  │ │     78 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: HIGH
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '75p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #13 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:231
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    228 // setCryptoMetadata sets metadata labels - should be filtered (string labels)
+  │ │    229 func setCryptoMetadata() map[string]string {
+  │ │    230 	return map[string]string{
+  │ │ →  231 		"auth_method":       "ed25519",
+  │ │    232 		"encryption_type":   "aes-256-gcm",
+  │ │    233 		"signing_algorithm": "ecdsa-p256",
+  │ │    234 	}
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: HIGH
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '231p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #14 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:233
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    230 	return map[string]string{
+  │ │    231 		"auth_method":       "ed25519",
+  │ │    232 		"encryption_type":   "aes-256-gcm",
+  │ │ →  233 		"signing_algorithm": "ecdsa-p256",
+  │ │    234 	}
+  │ │    235 }
+  │ │    236 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ecdsa
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: HIGH
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '233p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #15 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:12
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │      9 """
+  │ │     10 
+  │ │     11 from cryptography.hazmat.primitives import hashes, serialization
+  │ │ →   12 from cryptography.hazmat.primitives.asymmetric import rsa, ec, ed25519, padding
+  │ │     13 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+  │ │     14 from cryptography.hazmat.backends import default_backend
+  │ │     15 import hashlib
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: rsa
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: HIGH
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '12p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #16 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java:28
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     25      * Remediation: Migrate to ML-KEM (FIPS 203)
+  │ │     26      */
+  │ │     27     public static KeyPair generateRSAKeyPair() throws Exception {
+  │ │ →   28         KeyPairGenerator keyGen = KeyPairGenerator.getInstance("RSA");
+  │ │     29         keyGen.initialize(2048);
+  │ │     30         return keyGen.generateKeyPair();
+  │ │     31     }
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: RSA
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using BouncyCastle
+  │ Verify: sed -n '28p' /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #17 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java:37
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     34      * Generate weak RSA-1024 key - CRITICAL (classically weak)
+  │ │     35      */
+  │ │     36     public static KeyPair generateWeakRSAKey() throws Exception {
+  │ │ →   37         KeyPairGenerator keyGen = KeyPairGenerator.getInstance("RSA");
+  │ │     38         keyGen.initialize(1024); // Too small!
+  │ │     39         return keyGen.generateKeyPair();
+  │ │     40     }
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: RSA
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using BouncyCastle
+  │ Verify: sed -n '37p' /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #18 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java:48
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     45      */
+  │ │     46     public static KeyPair generateECDSAKeyPair() throws Exception {
+  │ │     47         KeyPairGenerator keyGen = KeyPairGenerator.getInstance("EC");
+  │ │ →   48         keyGen.initialize(new ECGenParameterSpec("secp256r1"));
+  │ │     49         return keyGen.generateKeyPair();
+  │ │     50     }
+  │ │     51 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: secp256r1
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using BouncyCastle
+  │ Verify: sed -n '48p' /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #19 [HIGH]
+  │ Type: SHA-1 Hash Function
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java:104
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    101      * Hash with SHA-1 - WEAK (collision attacks demonstrated)
+  │ │    102      */
+  │ │    103     public static byte[] hashSHA1(byte[] data) throws Exception {
+  │ │ →  104         MessageDigest md = MessageDigest.getInstance("SHA-1");
+  │ │    105         return md.digest(data);
+  │ │    106     }
+  │ │    107 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: MessageDigest md = MessageDigest.getInstance("SHA-1
+  │ Algorithm: SHA-1
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   SHA-1 detected. SHA-1 has practical collision attacks (SHAttered) and is deprecated.
+  │ Remediation:
+  │   Replace with SHA-256 or SHA-3.
+  │ Fix: Replace MessageDigest.getInstance("SHA-1") with MessageDigest.getInstance("SHA-256")
+  │ Verify: sed -n '104p' /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java
+  │ Impact: Broken by classical attacks today: practical collisions let an attacker create different data with the same SHA-1 hash, without a quantum computer.
+  │ Effort: Low
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #20 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java:162
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    159      */
+  │ │    160     public static void validateKeyType(String keyType) {
+  │ │    161         if (keyType == null) {
+  │ │ →  162             throw new IllegalArgumentException("keyType must be a valid RSA or ECDSA key");
+  │ │    163         }
+  │ │    164     }
+  │ │    165 }
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: RSA
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using BouncyCastle
+  │ Verify: sed -n '162p' /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #21 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:44
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     41 // Remediation: Migrate to ML-KEM (FIPS 203) for key encapsulation
+  │ │     42 func GenerateRSAKey() (*rsa.PrivateKey, error) {
+  │ │     43 	// RSA-2048 is quantum vulnerable
+  │ │ →   44 	privateKey, err := rsa.GenerateKey(rand.Reader, 2048)
+  │ │     45 	if err != nil {
+  │ │     46 		return nil, err
+  │ │     47 	}
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: rsa
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '44p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #22 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:54
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     51 // GenerateWeakRSAKey uses 1024-bit RSA - CRITICAL (weak even classically)
+  │ │     52 func GenerateWeakRSAKey() (*rsa.PrivateKey, error) {
+  │ │     53 	// RSA-1024 is weak and should never be used
+  │ │ →   54 	return rsa.GenerateKey(rand.Reader, 1024)
+  │ │     55 }
+  │ │     56 
+  │ │     57 // GenerateECDSAKey generates an ECDSA key - QUANTUM VULNERABLE
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: rsa
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '54p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #23 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:60
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     57 // GenerateECDSAKey generates an ECDSA key - QUANTUM VULNERABLE
+  │ │     58 // Remediation: Migrate to ML-DSA (FIPS 204) for signatures
+  │ │     59 func GenerateECDSAKey() (*ecdsa.PrivateKey, error) {
+  │ │ →   60 	return ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+  │ │     61 }
+  │ │     62 
+  │ │     63 // GenerateEd25519Key generates an Ed25519 key pair - QUANTUM VULNERABLE
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ecdsa
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '60p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #24 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:66
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     63 // GenerateEd25519Key generates an Ed25519 key pair - QUANTUM VULNERABLE
+  │ │     64 // Remediation: Migrate to ML-DSA (FIPS 204) for signatures
+  │ │     65 func GenerateEd25519Key() (ed25519.PublicKey, ed25519.PrivateKey, error) {
+  │ │ →   66 	return ed25519.GenerateKey(rand.Reader)
+  │ │     67 }
+  │ │     68 
+  │ │     69 // SignWithEd25519 signs data using Ed25519 - QUANTUM VULNERABLE
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '66p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #25 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:71
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     68 
+  │ │     69 // SignWithEd25519 signs data using Ed25519 - QUANTUM VULNERABLE
+  │ │     70 func SignWithEd25519(privateKey ed25519.PrivateKey, message []byte) []byte {
+  │ │ →   71 	return ed25519.Sign(privateKey, message)
+  │ │     72 }
+  │ │     73 
+  │ │     74 // VerifyEd25519 verifies an Ed25519 signature - QUANTUM VULNERABLE
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '71p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #26 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:76
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     73 
+  │ │     74 // VerifyEd25519 verifies an Ed25519 signature - QUANTUM VULNERABLE
+  │ │     75 func VerifyEd25519(publicKey ed25519.PublicKey, message, sig []byte) bool {
+  │ │ →   76 	return ed25519.Verify(publicKey, message, sig)
+  │ │     77 }
+  │ │     78 
+  │ │     79 // ============================================================================
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '76p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #27 [HIGH]
+  │ Type: SHA-1 Hash Function
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:144
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    141 // HashSHA1 uses SHA-1 - WEAK (collision attacks demonstrated)
+  │ │    142 // Remediation: Use SHA-256 or SHA-3
+  │ │    143 func HashSHA1(data []byte) []byte {
+  │ │ →  144 	hash := sha1.Sum(data)
+  │ │    145 	return hash[:]
+  │ │    146 }
+  │ │    147 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: sha1
+  │ Algorithm: SHA-1
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   SHA-1 detected. SHA-1 has practical collision attacks (SHAttered) and is deprecated.
+  │ Remediation:
+  │   Replace with SHA-256 or SHA-3.
+  │ Fix: Replace sha1.Sum(data) with sha256.Sum256(data) from crypto/sha256
+  │ Verify: sed -n '144p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Broken by classical attacks today: practical collisions let an attacker create different data with the same SHA-1 hash, without a quantum computer.
+  │ Effort: Low
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #28 [HIGH]
+  │ Type: Triple DES Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:162
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    159 // Encrypt3DES uses Triple-DES - WEAK (deprecated, slow)
+  │ │    160 // Remediation: Use AES-256
+  │ │    161 func Encrypt3DES(key, plaintext []byte) ([]byte, error) {
+  │ │ →  162 	block, err := des.NewTripleDESCipher(key)
+  │ │    163 	if err != nil {
+  │ │    164 		return nil, err
+  │ │    165 	}
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: des.NewTripleDESCipher(
+  │ Algorithm: 3DES
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   3DES detected. 3DES is deprecated by NIST and provides only 112-bit security.
+  │ Remediation:
+  │   Replace with AES-256-GCM.
+  │ Fix: Replace des.NewTripleDESCipher(key) with aes.NewCipher(key) on a 32-byte key, wrapped in cipher.NewGCM
+  │ Verify: sed -n '162p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Broken by classical attacks today: its 64-bit block lets an attacker recover data from long sessions (the Sweet32 attack), without a quantum computer.
+  │ Effort: Medium
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #29 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:24
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     21 # ============================================================================
+  │ │     22 
+  │ │     23 def generate_rsa_key(key_size: int = 2048):
+  │ │ →   24     """Generate RSA key pair - QUANTUM VULNERABLE"""
+  │ │     25     private_key = rsa.generate_private_key(
+  │ │     26         public_exponent=65537,
+  │ │     27         key_size=key_size,
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: RSA
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '24p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #30 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:25
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     22 
+  │ │     23 def generate_rsa_key(key_size: int = 2048):
+  │ │     24     """Generate RSA key pair - QUANTUM VULNERABLE"""
+  │ │ →   25     private_key = rsa.generate_private_key(
+  │ │     26         public_exponent=65537,
+  │ │     27         key_size=key_size,
+  │ │     28         backend=default_backend()
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: rsa
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '25p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #31 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:34
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     31 
+  │ │     32 
+  │ │     33 def generate_weak_rsa_key():
+  │ │ →   34     """Generate weak RSA-1024 key - CRITICAL (classically weak)"""
+  │ │     35     return rsa.generate_private_key(
+  │ │     36         public_exponent=65537,
+  │ │     37         key_size=1024,  # Too small!
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: RSA-1024
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '34p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #32 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:35
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     32 
+  │ │     33 def generate_weak_rsa_key():
+  │ │     34     """Generate weak RSA-1024 key - CRITICAL (classically weak)"""
+  │ │ →   35     return rsa.generate_private_key(
+  │ │     36         public_exponent=65537,
+  │ │     37         key_size=1024,  # Too small!
+  │ │     38         backend=default_backend()
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: rsa
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '35p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #33 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:43
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     40 
+  │ │     41 
+  │ │     42 def generate_ecdsa_key():
+  │ │ →   43     """Generate ECDSA key - QUANTUM VULNERABLE"""
+  │ │     44     return ec.generate_private_key(ec.SECP256R1(), default_backend())
+  │ │     45 
+  │ │     46 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ECDSA
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '43p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #34 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:44
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     41 
+  │ │     42 def generate_ecdsa_key():
+  │ │     43     """Generate ECDSA key - QUANTUM VULNERABLE"""
+  │ │ →   44     return ec.generate_private_key(ec.SECP256R1(), default_backend())
+  │ │     45 
+  │ │     46 
+  │ │     47 def generate_ed25519_key():
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: SECP256R1
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '44p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #35 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:48
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     45 
+  │ │     46 
+  │ │     47 def generate_ed25519_key():
+  │ │ →   48     """Generate Ed25519 key - QUANTUM VULNERABLE"""
+  │ │     49     return ed25519.Ed25519PrivateKey.generate()
+  │ │     50 
+  │ │     51 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: Ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '48p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #36 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:49
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     46 
+  │ │     47 def generate_ed25519_key():
+  │ │     48     """Generate Ed25519 key - QUANTUM VULNERABLE"""
+  │ │ →   49     return ed25519.Ed25519PrivateKey.generate()
+  │ │     50 
+  │ │     51 
+  │ │     52 def sign_with_ed25519(private_key, message: bytes) -> bytes:
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '49p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #37 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:53
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     50 
+  │ │     51 
+  │ │     52 def sign_with_ed25519(private_key, message: bytes) -> bytes:
+  │ │ →   53     """Sign with Ed25519 - QUANTUM VULNERABLE"""
+  │ │     54     return private_key.sign(message)
+  │ │     55 
+  │ │     56 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: Ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '53p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #38 [HIGH]
+  │ Type: SHA-1 Hash Function
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:88
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     85 
+  │ │     86 
+  │ │     87 def hash_sha1(data: bytes) -> bytes:
+  │ │ →   88     """Hash with SHA-1 - WEAK (collision attacks demonstrated)"""
+  │ │     89     return hashlib.sha1(data).digest()
+  │ │     90 
+  │ │     91 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: SHA-1
+  │ Algorithm: SHA-1
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   SHA-1 detected. SHA-1 has practical collision attacks (SHAttered) and is deprecated.
+  │ Remediation:
+  │   Replace with SHA-256 or SHA-3.
+  │ Fix: Replace hashlib.sha1() with hashlib.sha256()
+  │ Verify: sed -n '88p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Broken by classical attacks today: practical collisions let an attacker create different data with the same SHA-1 hash, without a quantum computer.
+  │ Effort: Low
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #39 [HIGH]
+  │ Type: SHA-1 Hash Function
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:89
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     86 
+  │ │     87 def hash_sha1(data: bytes) -> bytes:
+  │ │     88     """Hash with SHA-1 - WEAK (collision attacks demonstrated)"""
+  │ │ →   89     return hashlib.sha1(data).digest()
+  │ │     90 
+  │ │     91 
+  │ │     92 def encrypt_des(key: bytes, plaintext: bytes) -> bytes:
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: hashlib.sha1
+  │ Algorithm: SHA-1
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   SHA-1 detected. SHA-1 has practical collision attacks (SHAttered) and is deprecated.
+  │ Remediation:
+  │   Replace with SHA-256 or SHA-3.
+  │ Fix: Replace hashlib.sha1() with hashlib.sha256()
+  │ Verify: sed -n '89p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Broken by classical attacks today: practical collisions let an attacker create different data with the same SHA-1 hash, without a quantum computer.
+  │ Effort: Low
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #40 [HIGH]
+  │ Type: Triple DES Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:95
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     92 def encrypt_des(key: bytes, plaintext: bytes) -> bytes:
+  │ │     93     """Encrypt with DES - BROKEN (56-bit key)"""
+  │ │     94     iv = os.urandom(8)
+  │ │ →   95     cipher = Cipher(algorithms.TripleDES(key), modes.CBC(iv), backend=default_backend())
+  │ │     96     encryptor = cipher.encryptor()
+  │ │     97     return iv + encryptor.update(plaintext) + encryptor.finalize()
+  │ │     98 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: TripleDES
+  │ Algorithm: 3DES
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   3DES detected. 3DES is deprecated by NIST and provides only 112-bit security.
+  │ Remediation:
+  │   Replace with AES-256-GCM.
+  │ Fix: Replace the TripleDES cipher with AESGCM from cryptography.hazmat.primitives.ciphers.aead and a 32-byte key
+  │ Verify: sed -n '95p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Broken by classical attacks today: its 64-bit block lets an attacker recover data from long sessions (the Sweet32 attack), without a quantum computer.
+  │ Effort: Medium
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #41 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:127
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    124 def get_crypto_metadata() -> dict:
+  │ │    125     """Returns metadata - should be filtered (string labels)"""
+  │ │    126     return {
+  │ │ →  127         "algorithm": "ed25519",
+  │ │    128         "key_type": "asymmetric",
+  │ │    129         "auth_method": "ecdsa",
+  │ │    130     }
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '127p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #42 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:129
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    126     return {
+  │ │    127         "algorithm": "ed25519",
+  │ │    128         "key_type": "asymmetric",
+  │ │ →  129         "auth_method": "ecdsa",
+  │ │    130     }
+  │ │    131 
+  │ │    132 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ecdsa
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '129p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #43 [HIGH]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:136
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    133 def validate_key(key_type: str) -> None:
+  │ │    134     """Validates key - should be filtered (error messages)"""
+  │ │    135     if not key_type:
+  │ │ →  136         raise ValueError("key_type must be a valid Ed25519 or RSA identifier")
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: RSA
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-python
+  │ Verify: sed -n '136p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #44 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:13
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     10 
+  │ │     11 async function hybridKeyExchange() {
+  │ │     12     // Classical ECDH
+  │ │ →   13     const ecdhAlice = crypto.createECDH('prime256v1');
+  │ │     14     const ecdhPublicKeyAlice = ecdhAlice.generateKeys();
+  │ │     15 
+  │ │     16     // Post-Quantum ML-KEM-768
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: prime256v1
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-node
+  │ Verify: sed -n '13p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #45 [HIGH]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:104
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    101     const mldsaSig = pqcSig.sign(message);
+  │ │    102 
+  │ │    103     return {
+  │ │ →  104         ecdsa: classicalSig,
+  │ │    105         mldsa: mldsaSig,
+  │ │    106         type: 'MLDSA65-ECDSA-P256'
+  │ │    107     };
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ecdsa
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-node
+  │ Verify: sed -n '104p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Long-term data confidentiality at risk from quantum computing advances
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #46 [MEDIUM]
+  │ Type: DES Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java:121
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    118      * Encrypt with 3DES - WEAK (deprecated)
+  │ │    119      */
+  │ │    120     public static byte[] encrypt3DES(byte[] key, byte[] plaintext) throws Exception {
+  │ │ →  121         Cipher cipher = Cipher.getInstance("DESede/CBC/PKCS5Padding");
+  │ │    122         return cipher.doFinal(plaintext);
+  │ │    123     }
+  │ │    124 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: DESede
+  │ Algorithm: DES
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: LOW
+  │ Description:
+  │   DES (56-bit) detected. DES is completely broken and must not be used.
+  │ Remediation:
+  │   Replace with AES-256-GCM immediately.
+  │ Fix: Replace the "DES" transformation in Cipher.getInstance with "AES/GCM/NoPadding" and a 32-byte key
+  │ Verify: sed -n '121p' /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java
+  │ Impact: Broken by classical attacks today: its 56-bit key can be recovered by brute force, without a quantum computer.
+  │ Effort: Medium
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #47 [MEDIUM]
+  │ Type: MD5 Hash Function
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:21
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     18 	"crypto/ecdsa"
+  │ │     19 	"crypto/ed25519"
+  │ │     20 	"crypto/elliptic"
+  │ │ →   21 	"crypto/md5"
+  │ │     22 	"crypto/rand"
+  │ │     23 	"crypto/rsa"
+  │ │     24 	"crypto/sha1"
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: md5
+  │ Algorithm: MD5
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: LOW
+  │ Description:
+  │   MD5 detected. MD5 is cryptographically broken with practical collision attacks.
+  │ Remediation:
+  │   Replace with SHA-256 or SHA-3 for integrity, or use HMAC for authentication.
+  │ Fix: Replace md5.Sum(data) with sha256.Sum256(data) from crypto/sha256
+  │ Verify: sed -n '21p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Broken by classical attacks today: practical collisions let an attacker create different data with the same MD5 hash, without a quantum computer.
+  │ Effort: Low
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #48 [LOW]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:18
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     15 	"crypto/aes"
+  │ │     16 	"crypto/cipher"
+  │ │     17 	"crypto/des"
+  │ │ →   18 	"crypto/ecdsa"
+  │ │     19 	"crypto/ed25519"
+  │ │     20 	"crypto/elliptic"
+  │ │     21 	"crypto/md5"
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ecdsa
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: LOW
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '18p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Algorithm requires migration before quantum computers become practical
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #49 [LOW]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:19
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     16 	"crypto/cipher"
+  │ │     17 	"crypto/des"
+  │ │     18 	"crypto/ecdsa"
+  │ │ →   19 	"crypto/ed25519"
+  │ │     20 	"crypto/elliptic"
+  │ │     21 	"crypto/md5"
+  │ │     22 	"crypto/rand"
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ed25519
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: LOW
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '19p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Algorithm requires migration before quantum computers become practical
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #50 [LOW]
+  │ Type: RSA Algorithm
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:23
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     20 	"crypto/elliptic"
+  │ │     21 	"crypto/md5"
+  │ │     22 	"crypto/rand"
+  │ │ →   23 	"crypto/rsa"
+  │ │     24 	"crypto/sha1"
+  │ │     25 	"crypto/sha256"
+  │ │     26 	"crypto/sha512"
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: rsa
+  │ Algorithm: RSA
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: LOW
+  │ Description:
+  │   RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.
+  │ Remediation:
+  │   Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.
+  │ Fix: Migrate RSA to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using cloudflare/circl
+  │ Verify: sed -n '23p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Algorithm requires migration before quantum computers become practical
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #51 [LOW]
+  │ Type: SHA-1 Hash Function
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:24
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     21 	"crypto/md5"
+  │ │     22 	"crypto/rand"
+  │ │     23 	"crypto/rsa"
+  │ │ →   24 	"crypto/sha1"
+  │ │     25 	"crypto/sha256"
+  │ │     26 	"crypto/sha512"
+  │ │     27 	"crypto/tls"
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: sha1
+  │ Algorithm: SHA-1
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: LOW
+  │ Description:
+  │   SHA-1 detected. SHA-1 has practical collision attacks (SHAttered) and is deprecated.
+  │ Remediation:
+  │   Replace with SHA-256 or SHA-3.
+  │ Fix: Replace sha1.Sum(data) with sha256.Sum256(data) from crypto/sha256
+  │ Verify: sed -n '24p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Broken by classical attacks today: practical collisions let an attacker create different data with the same SHA-1 hash, without a quantum computer.
+  │ Effort: Low
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #52 [LOW]
+  │ Type: Elliptic Curve Cryptography
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:106
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    103     return {
+  │ │    104         ecdsa: classicalSig,
+  │ │    105         mldsa: mldsaSig,
+  │ │ →  106         type: 'MLDSA65-ECDSA-P256'
+  │ │    107     };
+  │ │    108 }
+  │ │    109 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ECDSA
+  │ Algorithm: ECC
+  │ Quantum: [!] QUANTUM VULNERABLE
+  │ Confidence: LOW
+  │ Description:
+  │   Elliptic curve cryptography detected. ECC is vulnerable to Shor's algorithm on quantum computers.
+  │ Remediation:
+  │   Migrate to ML-DSA (FIPS 204) for signatures or ML-KEM (FIPS 203) for key exchange.
+  │ Fix: Migrate ECC to ML-KEM-768 for encryption and key exchange, or to ML-DSA-65 for signatures, using liboqs-node
+  │ Verify: sed -n '106p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Algorithm requires migration before quantum computers become practical
+  │ Effort: Medium to High
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #53 [INFO]
+  │ Type: AES-GCM Authenticated Encryption
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:232
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    229 func setCryptoMetadata() map[string]string {
+  │ │    230 	return map[string]string{
+  │ │    231 		"auth_method":       "ed25519",
+  │ │ →  232 		"encryption_type":   "aes-256-gcm",
+  │ │    233 		"signing_algorithm": "ecdsa-p256",
+  │ │    234 	}
+  │ │    235 }
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: aes-256-gcm
+  │ Algorithm: AES-GCM
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: HIGH
+  │ Description:
+  │   AES-GCM AEAD detected (SP 800-38D). NIST-approved authenticated encryption.
+  │ Fix: AES-256-GCM is recommended. Provides confidentiality and integrity.
+  │ Verify: sed -n '232p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #54 [INFO]
+  │ Type: HKDF
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:56
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     53 mlkem_public, mlkem_private = mlkem768.GenerateKeyPair()
+  │ │     54 
+  │ │     55 # Hybrid shared secret = HKDF(x25519_shared || mlkem_shared)
+  │ │ →   56 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+  │ │     57 
+  │ │     58 # ============================================
+  │ │     59 # LMS/XMSS (SP 800-208) - Stateful Signatures
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: hkdf
+  │ Algorithm: HKDF
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: HIGH
+  │ Description:
+  │   HKDF detected (SP 800-56C). NIST-approved KDF for high-entropy inputs.
+  │ Fix: HKDF is appropriate for key derivation from high-entropy secrets. Not for passwords.
+  │ Verify: sed -n '56p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #55 [INFO]
+  │ Type: ChaCha20-Poly1305
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:117
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    114 
+  │ │    115 // EncryptChaCha20 uses ChaCha20-Poly1305 - QUANTUM PARTIAL (acceptable)
+  │ │    116 func EncryptChaCha20(key, plaintext []byte) ([]byte, error) {
+  │ │ →  117 	aead, err := chacha20poly1305.New(key)
+  │ │    118 	if err != nil {
+  │ │    119 		return nil, err
+  │ │    120 	}
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: chacha20poly1305
+  │ Algorithm: ChaCha20-Poly1305
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: MEDIUM
+  │ Description:
+  │   ChaCha20-Poly1305 AEAD detected (RFC 8439). Fast, secure authenticated encryption.
+  │ Fix: ChaCha20-Poly1305 is an excellent choice. Included in TLS 1.3.
+  │ Verify: sed -n '117p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #56 [INFO]
+  │ Type: bcrypt
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:188
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    185 
+  │ │    186 // HashPassword uses bcrypt - QUANTUM SAFE (password hashing)
+  │ │    187 func HashPassword(password string) (string, error) {
+  │ │ →  188 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+  │ │    189 	return string(hash), err
+  │ │    190 }
+  │ │    191 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: bcrypt
+  │ Algorithm: bcrypt
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: MEDIUM
+  │ Description:
+  │   bcrypt detected. Industry-standard password hashing function.
+  │ Fix: bcrypt is acceptable with cost >= 12. For new applications, prefer Argon2id.
+  │ Verify: sed -n '188p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #57 [INFO]
+  │ Type: AES-GCM Authenticated Encryption
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:62
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     59 # ============================================================================
+  │ │     60 
+  │ │     61 def encrypt_aes_256_gcm(key: bytes, plaintext: bytes) -> bytes:
+  │ │ →   62     """Encrypt with AES-256-GCM - QUANTUM PARTIAL (acceptable)"""
+  │ │     63     iv = os.urandom(12)
+  │ │     64     cipher = Cipher(algorithms.AES(key), modes.GCM(iv), backend=default_backend())
+  │ │     65     encryptor = cipher.encryptor()
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: AES-256-GCM
+  │ Algorithm: AES-GCM
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: MEDIUM
+  │ Description:
+  │   AES-GCM AEAD detected (SP 800-38D). NIST-approved authenticated encryption.
+  │ Fix: AES-256-GCM is recommended. Provides confidentiality and integrity.
+  │ Verify: sed -n '62p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #58 [INFO]
+  │ Type: ChaCha20-Poly1305
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:36
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     33 function encryptWithChaCha20Poly1305(plaintext, key) {
+  │ │     34     // ChaCha20-Poly1305 - IETF standard AEAD
+  │ │     35     const nonce = crypto.randomBytes(12);
+  │ │ →   36     const cipher = crypto.createCipheriv('chacha20-poly1305', key, nonce, {
+  │ │     37         authTagLength: 16
+  │ │     38     });
+  │ │     39 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: chacha20-poly1305
+  │ Algorithm: ChaCha20-Poly1305
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: MEDIUM
+  │ Description:
+  │   ChaCha20-Poly1305 AEAD detected (RFC 8439). Fast, secure authenticated encryption.
+  │ Fix: ChaCha20-Poly1305 is an excellent choice. Included in TLS 1.3.
+  │ Verify: sed -n '36p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #59 [INFO]
+  │ Type: Poly1305
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:36
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     33 function encryptWithChaCha20Poly1305(plaintext, key) {
+  │ │     34     // ChaCha20-Poly1305 - IETF standard AEAD
+  │ │     35     const nonce = crypto.randomBytes(12);
+  │ │ →   36     const cipher = crypto.createCipheriv('chacha20-poly1305', key, nonce, {
+  │ │     37         authTagLength: 16
+  │ │     38     });
+  │ │     39 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: poly1305
+  │ Algorithm: Poly1305
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Poly1305 one-time MAC detected (RFC 8439). Used with ChaCha20 for AEAD.
+  │ Fix: Poly1305 is secure when used correctly as a one-time MAC with ChaCha20.
+  │ Verify: sed -n '36p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #60 [INFO]
+  │ Type: AES-GCM Authenticated Encryption
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:59
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     56 function encryptWithAESGCM(plaintext, key) {
+  │ │     57     // AES-256-GCM - NIST approved AEAD
+  │ │     58     const iv = crypto.randomBytes(12);
+  │ │ →   59     const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  │ │     60 
+  │ │     61     const ciphertext = Buffer.concat([
+  │ │     62         cipher.update(plaintext),
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: aes-256-gcm
+  │ Algorithm: AES-GCM
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: MEDIUM
+  │ Description:
+  │   AES-GCM AEAD detected (SP 800-38D). NIST-approved authenticated encryption.
+  │ Fix: AES-256-GCM is recommended. Provides confidentiality and integrity.
+  │ Verify: sed -n '59p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #61 [INFO]
+  │ Type: HKDF
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go:82
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     79 	salt := []byte("optional-salt")
+  │ │     80 	info := []byte("context-info")
+  │ │     81 
+  │ │ →   82 	hkdfReader := hkdf.New(sha256.New, secret, salt, info)
+  │ │     83 	derivedKey := make([]byte, 32)
+  │ │     84 	hkdfReader.Read(derivedKey)
+  │ │     85 	return derivedKey
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: hkdf
+  │ Algorithm: HKDF
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: MEDIUM
+  │ Description:
+  │   HKDF detected (SP 800-56C). NIST-approved KDF for high-entropy inputs.
+  │ Fix: HKDF is appropriate for key derivation from high-entropy secrets. Not for passwords.
+  │ Verify: sed -n '82p' /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #62 [INFO]
+  │ Type: Argon2
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go:103
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    100 	salt := []byte("random-salt-16by")
+  │ │    101 
+  │ │    102 	// Parameters: time=3, memory=64MB, parallelism=4
+  │ │ →  103 	return argon2.IDKey(password, salt, 3, 64*1024, 4, 32)
+  │ │    104 }
+  │ │    105 
+  │ │    106 func ExampleBcrypt() ([]byte, error) {
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: argon2
+  │ Algorithm: Argon2
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Argon2 detected (RFC 9106). Password Hashing Competition winner. Recommended for password hashing.
+  │ Fix: Argon2id is the recommended variant. Use memory >= 64MB, iterations >= 3, parallelism >= 4.
+  │ Verify: sed -n '103p' /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #63 [INFO]
+  │ Type: bcrypt
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go:111
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    108 	password := []byte("user-password")
+  │ │    109 	cost := 12 // Recommended minimum
+  │ │    110 
+  │ │ →  111 	return bcrypt.GenerateFromPassword(password, cost)
+  │ │    112 }
+  │ │    113 
+  │ │    114 // ============================================
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: bcrypt
+  │ Algorithm: bcrypt
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: MEDIUM
+  │ Description:
+  │   bcrypt detected. Industry-standard password hashing function.
+  │ Fix: bcrypt is acceptable with cost >= 12. For new applications, prefer Argon2id.
+  │ Verify: sed -n '111p' /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #64 [LOW]
+  │ Type: Hardcoded Key Size
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py:37
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     34     """Generate weak RSA-1024 key - CRITICAL (classically weak)"""
+  │ │     35     return rsa.generate_private_key(
+  │ │     36         public_exponent=65537,
+  │ │ →   37         key_size=1024,  # Too small!
+  │ │     38         backend=default_backend()
+  │ │     39     )
+  │ │     40 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: key_size=1024
+  │ Quantum: ?  UNKNOWN
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Hardcoded key size detected. Review to ensure adequate security level.
+  │ Fix: Ensure key sizes meet current requirements. Use configuration for flexibility.
+  │ Verify: sed -n '37p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.py
+  │ Impact: Standard cryptographic maintenance recommended
+  │ Effort: Configuration change - low effort
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #65 [INFO]
+  │ Type: Post-Quantum Crypto Library
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:5
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │      2 // For CryptoScan testing
+  │ │      3 
+  │ │      4 const crypto = require('crypto');
+  │ │ →    5 const oqs = require('liboqs-node');
+  │ │      6 
+  │ │      7 // ============================================
+  │ │      8 // Hybrid Key Exchange (Best Practice for Transition)
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: liboqs-
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: HIGH
+  │ Description:
+  │   Post-quantum cryptography library detected. Good practice for quantum-safe migration.
+  │ Fix: Continue using PQC libraries. Ensure you're using NIST-approved algorithms (ML-KEM, ML-DSA, SLH-DSA).
+  │ Verify: sed -n '5p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #66 [INFO]
+  │ Type: Post-Quantum Crypto Library
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:7
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │      4 # ============================================
+  │ │      5 # ML-KEM (FIPS 203) - Key Encapsulation
+  │ │      6 # ============================================
+  │ │ →    7 from liboqs import oqs
+  │ │      8 
+  │ │      9 # ML-KEM-768 key encapsulation (NIST Level 3)
+  │ │     10 kem = oqs.KeyEncapsulation("ML-KEM-768")
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: liboqs
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: HIGH
+  │ Description:
+  │   Post-quantum cryptography library detected. Good practice for quantum-safe migration.
+  │ Fix: Continue using PQC libraries. Ensure you're using NIST-approved algorithms (ML-KEM, ML-DSA, SLH-DSA).
+  │ Verify: sed -n '7p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #67 [INFO]
+  │ Type: ML-KEM Key Encapsulation
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:45
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     42 # ============================================
+  │ │     43 
+  │ │     44 # X25519 + ML-KEM-768 hybrid key exchange
+  │ │ →   45 from circl.kem.mlkem import mlkem768
+  │ │     46 from cryptography.hazmat.primitives.asymmetric import x25519
+  │ │     47 
+  │ │     48 # Classical key exchange
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: kem.mlkem
+  │ Algorithm: ML-KEM
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: HIGH
+  │ Description:
+  │   ML-KEM (FIPS 203) post-quantum key encapsulation detected. This is quantum-safe.
+  │ Fix: ML-KEM is NIST-approved and quantum-safe. Recommended for key exchange.
+  │ Verify: sed -n '45p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #68 [INFO]
+  │ Type: AES-GCM Authenticated Encryption
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java:71
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     68      */
+  │ │     69     public static byte[] encryptAES256GCM(byte[] key, byte[] plaintext) throws Exception {
+  │ │     70         SecretKey secretKey = new javax.crypto.spec.SecretKeySpec(key, "AES");
+  │ │ →   71         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+  │ │     72         byte[] iv = new byte[12];
+  │ │     73         SecureRandom random = new SecureRandom();
+  │ │     74         random.nextBytes(iv);
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: AES/GCM
+  │ Algorithm: AES-GCM
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: LOW
+  │ Description:
+  │   AES-GCM AEAD detected (SP 800-38D). NIST-approved authenticated encryption.
+  │ Fix: AES-256-GCM is recommended. Provides confidentiality and integrity.
+  │ Verify: sed -n '71p' /tmp/qramm/cryptoscan/crypto-samples/CryptoSamples.java
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #69 [INFO]
+  │ Type: bcrypt
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:31
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     28 	"fmt"
+  │ │     29 	"io"
+  │ │     30 
+  │ │ →   31 	"golang.org/x/crypto/bcrypt"
+  │ │     32 	"golang.org/x/crypto/chacha20poly1305"
+  │ │     33 )
+  │ │     34 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: bcrypt
+  │ Algorithm: bcrypt
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: LOW
+  │ Description:
+  │   bcrypt detected. Industry-standard password hashing function.
+  │ Fix: bcrypt is acceptable with cost >= 12. For new applications, prefer Argon2id.
+  │ Verify: sed -n '31p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #70 [INFO]
+  │ Type: ChaCha20-Poly1305
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:32
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     29 	"io"
+  │ │     30 
+  │ │     31 	"golang.org/x/crypto/bcrypt"
+  │ │ →   32 	"golang.org/x/crypto/chacha20poly1305"
+  │ │     33 )
+  │ │     34 
+  │ │     35 // ============================================================================
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: chacha20poly1305
+  │ Algorithm: ChaCha20-Poly1305
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: LOW
+  │ Description:
+  │   ChaCha20-Poly1305 AEAD detected (RFC 8439). Fast, secure authenticated encryption.
+  │ Fix: ChaCha20-Poly1305 is an excellent choice. Included in TLS 1.3.
+  │ Verify: sed -n '32p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #71 [INFO]
+  │ Type: Argon2
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go:14
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     11 	"crypto/sha256"
+  │ │     12 	"crypto/sha512"
+  │ │     13 
+  │ │ →   14 	"golang.org/x/crypto/argon2"
+  │ │     15 	"golang.org/x/crypto/bcrypt"
+  │ │     16 	"golang.org/x/crypto/hkdf"
+  │ │     17 	"golang.org/x/crypto/pbkdf2"
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: argon2
+  │ Algorithm: Argon2
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: LOW
+  │ Description:
+  │   Argon2 detected (RFC 9106). Password Hashing Competition winner. Recommended for password hashing.
+  │ Fix: Argon2id is the recommended variant. Use memory >= 64MB, iterations >= 3, parallelism >= 4.
+  │ Verify: sed -n '14p' /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #72 [INFO]
+  │ Type: bcrypt
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go:15
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     12 	"crypto/sha512"
+  │ │     13 
+  │ │     14 	"golang.org/x/crypto/argon2"
+  │ │ →   15 	"golang.org/x/crypto/bcrypt"
+  │ │     16 	"golang.org/x/crypto/hkdf"
+  │ │     17 	"golang.org/x/crypto/pbkdf2"
+  │ │     18 	"golang.org/x/crypto/sha3"
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: bcrypt
+  │ Algorithm: bcrypt
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: LOW
+  │ Description:
+  │   bcrypt detected. Industry-standard password hashing function.
+  │ Fix: bcrypt is acceptable with cost >= 12. For new applications, prefer Argon2id.
+  │ Verify: sed -n '15p' /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #73 [INFO]
+  │ Type: HKDF
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go:16
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     13 
+  │ │     14 	"golang.org/x/crypto/argon2"
+  │ │     15 	"golang.org/x/crypto/bcrypt"
+  │ │ →   16 	"golang.org/x/crypto/hkdf"
+  │ │     17 	"golang.org/x/crypto/pbkdf2"
+  │ │     18 	"golang.org/x/crypto/sha3"
+  │ │     19 )
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: hkdf
+  │ Algorithm: HKDF
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: LOW
+  │ Description:
+  │   HKDF detected (SP 800-56C). NIST-approved KDF for high-entropy inputs.
+  │ Fix: HKDF is appropriate for key derivation from high-entropy secrets. Not for passwords.
+  │ Verify: sed -n '16p' /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #74 [INFO]
+  │ Type: PBKDF2
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go:17
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     14 	"golang.org/x/crypto/argon2"
+  │ │     15 	"golang.org/x/crypto/bcrypt"
+  │ │     16 	"golang.org/x/crypto/hkdf"
+  │ │ →   17 	"golang.org/x/crypto/pbkdf2"
+  │ │     18 	"golang.org/x/crypto/sha3"
+  │ │     19 )
+  │ │     20 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: pbkdf2
+  │ Algorithm: PBKDF2
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: LOW
+  │ Description:
+  │   PBKDF2 detected (SP 800-132). NIST-approved password-based KDF.
+  │ Fix: Ensure iteration count >= 600,000 (OWASP 2024). Consider Argon2id for new applications.
+  │ Verify: sed -n '17p' /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #75 [INFO]
+  │ Type: PBKDF2
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go:94
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     91 	salt := []byte("random-salt-16bytes!")
+  │ │     92 	iterations := 600000 // OWASP 2024 recommendation
+  │ │     93 
+  │ │ →   94 	return pbkdf2.Key(password, salt, iterations, 32, sha256.New)
+  │ │     95 }
+  │ │     96 
+  │ │     97 func ExampleArgon2id() []byte {
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: pbkdf2
+  │ Algorithm: PBKDF2
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: LOW
+  │ Description:
+  │   PBKDF2 detected (SP 800-132). NIST-approved password-based KDF.
+  │ Fix: Ensure iteration count >= 600,000 (OWASP 2024). Consider Argon2id for new applications.
+  │ Verify: sed -n '94p' /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #76 [INFO]
+  │ Type: HKDF
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:55
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     52 # PQC key encapsulation
+  │ │     53 mlkem_public, mlkem_private = mlkem768.GenerateKeyPair()
+  │ │     54 
+  │ │ →   55 # Hybrid shared secret = HKDF(x25519_shared || mlkem_shared)
+  │ │     56 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+  │ │     57 
+  │ │     58 # ============================================
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: HKDF
+  │ Algorithm: HKDF
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: LOW
+  │ Description:
+  │   HKDF detected (SP 800-56C). NIST-approved KDF for high-entropy inputs.
+  │ Fix: HKDF is appropriate for key derivation from high-entropy secrets. Not for passwords.
+  │ Verify: sed -n '55p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #77 [INFO]
+  │ Type: Hybrid Key Exchange
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:11
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │      8 // Hybrid Key Exchange (Best Practice for Transition)
+  │ │      9 // ============================================
+  │ │     10 
+  │ │ →   11 async function hybridKeyExchange() {
+  │ │     12     // Classical ECDH
+  │ │     13     const ecdhAlice = crypto.createECDH('prime256v1');
+  │ │     14     const ecdhPublicKeyAlice = ecdhAlice.generateKeys();
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: hybridKeyExchange
+  │ Algorithm: Hybrid-KEM
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Hybrid key exchange detected (classical + PQC). Excellent transition strategy.
+  │ Fix: Hybrid cryptography is recommended during PQC transition. Provides security from both classical and quantum threats.
+  │ Verify: sed -n '11p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #78 [INFO]
+  │ Type: ML-KEM Key Encapsulation
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:17
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     14     const ecdhPublicKeyAlice = ecdhAlice.generateKeys();
+  │ │     15 
+  │ │     16     // Post-Quantum ML-KEM-768
+  │ │ →   17     const mlkem = new oqs.KeyEncapsulation('ML-KEM-768');
+  │ │     18     const mlkemKeyPair = mlkem.generateKeypair();
+  │ │     19 
+  │ │     20     // Combined for hybrid security: X25519MLKEM768
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: mlkem
+  │ Algorithm: ML-KEM
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   ML-KEM (FIPS 203) post-quantum key encapsulation detected. This is quantum-safe.
+  │ Fix: ML-KEM is NIST-approved and quantum-safe. Recommended for key exchange.
+  │ Verify: sed -n '17p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #79 [INFO]
+  │ Type: Post-Quantum Crypto Library
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:17
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     14     const ecdhPublicKeyAlice = ecdhAlice.generateKeys();
+  │ │     15 
+  │ │     16     // Post-Quantum ML-KEM-768
+  │ │ →   17     const mlkem = new oqs.KeyEncapsulation('ML-KEM-768');
+  │ │     18     const mlkemKeyPair = mlkem.generateKeypair();
+  │ │     19 
+  │ │     20     // Combined for hybrid security: X25519MLKEM768
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.KeyEncapsulation
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Post-quantum cryptography library detected. Good practice for quantum-safe migration.
+  │ Fix: Continue using PQC libraries. Ensure you're using NIST-approved algorithms (ML-KEM, ML-DSA, SLH-DSA).
+  │ Verify: sed -n '17p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #80 [INFO]
+  │ Type: ML-KEM Key Encapsulation
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:18
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     15 
+  │ │     16     // Post-Quantum ML-KEM-768
+  │ │     17     const mlkem = new oqs.KeyEncapsulation('ML-KEM-768');
+  │ │ →   18     const mlkemKeyPair = mlkem.generateKeypair();
+  │ │     19 
+  │ │     20     // Combined for hybrid security: X25519MLKEM768
+  │ │     21     // Security holds if EITHER algorithm remains secure
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: mlkem
+  │ Algorithm: ML-KEM
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   ML-KEM (FIPS 203) post-quantum key encapsulation detected. This is quantum-safe.
+  │ Fix: ML-KEM is NIST-approved and quantum-safe. Recommended for key exchange.
+  │ Verify: sed -n '18p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #81 [INFO]
+  │ Type: Post-Quantum Crypto Library
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:99
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     96         .update(message)
+  │ │     97         .sign(ecdsaPrivateKey);
+  │ │     98 
+  │ │ →   99     const pqcSig = oqs.Signature('ML-DSA-65');
+  │ │    100     pqcSig.generateKeypair();
+  │ │    101     const mldsaSig = pqcSig.sign(message);
+  │ │    102 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.Signature
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Post-quantum cryptography library detected. Good practice for quantum-safe migration.
+  │ Fix: Continue using PQC libraries. Ensure you're using NIST-approved algorithms (ML-KEM, ML-DSA, SLH-DSA).
+  │ Verify: sed -n '99p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #82 [INFO]
+  │ Type: ML-DSA Digital Signature
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:99
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     96         .update(message)
+  │ │     97         .sign(ecdsaPrivateKey);
+  │ │     98 
+  │ │ →   99     const pqcSig = oqs.Signature('ML-DSA-65');
+  │ │    100     pqcSig.generateKeypair();
+  │ │    101     const mldsaSig = pqcSig.sign(message);
+  │ │    102 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.Signature('ML-DSA
+  │ Algorithm: ML-DSA
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   ML-DSA (FIPS 204) post-quantum digital signature detected. This is quantum-safe.
+  │ Fix: ML-DSA is NIST-approved and quantum-safe. Recommended for digital signatures.
+  │ Verify: sed -n '99p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #83 [INFO]
+  │ Type: ML-DSA Digital Signature
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:105
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    102 
+  │ │    103     return {
+  │ │    104         ecdsa: classicalSig,
+  │ │ →  105         mldsa: mldsaSig,
+  │ │    106         type: 'MLDSA65-ECDSA-P256'
+  │ │    107     };
+  │ │    108 }
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: mldsa
+  │ Algorithm: ML-DSA
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   ML-DSA (FIPS 204) post-quantum digital signature detected. This is quantum-safe.
+  │ Fix: ML-DSA is NIST-approved and quantum-safe. Recommended for digital signatures.
+  │ Verify: sed -n '105p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #84 [INFO]
+  │ Type: Hybrid Key Exchange
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:111
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    108 }
+  │ │    109 
+  │ │    110 module.exports = {
+  │ │ →  111     hybridKeyExchange,
+  │ │    112     encryptWithChaCha20Poly1305,
+  │ │    113     encryptWithAESGCM,
+  │ │    114     hybridSign
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: hybridKeyExchange
+  │ Algorithm: Hybrid-KEM
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Hybrid key exchange detected (classical + PQC). Excellent transition strategy.
+  │ Fix: Hybrid cryptography is recommended during PQC transition. Provides security from both classical and quantum threats.
+  │ Verify: sed -n '111p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #85 [INFO]
+  │ Type: KMAC
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go:66
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     63 
+  │ │     64 	// KMAC-256 - quantum-safe MAC
+  │ │     65 	output := make([]byte, 32)
+  │ │ →   66 	kmac := sha3.NewKMAC256(key, customization)
+  │ │     67 	kmac.Write(message)
+  │ │     68 	kmac.Read(output)
+  │ │     69 	return output
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: kmac
+  │ Algorithm: KMAC
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   KMAC detected (SP 800-185). NIST-approved SHA-3 based MAC. KMAC-256 is quantum-safe.
+  │ Fix: KMAC is an excellent choice. KMAC-256 provides quantum-safe authentication.
+  │ Verify: sed -n '66p' /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #86 [INFO]
+  │ Type: KMAC
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go:67
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     64 	// KMAC-256 - quantum-safe MAC
+  │ │     65 	output := make([]byte, 32)
+  │ │     66 	kmac := sha3.NewKMAC256(key, customization)
+  │ │ →   67 	kmac.Write(message)
+  │ │     68 	kmac.Read(output)
+  │ │     69 	return output
+  │ │     70 }
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: kmac
+  │ Algorithm: KMAC
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   KMAC detected (SP 800-185). NIST-approved SHA-3 based MAC. KMAC-256 is quantum-safe.
+  │ Fix: KMAC is an excellent choice. KMAC-256 provides quantum-safe authentication.
+  │ Verify: sed -n '67p' /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #87 [INFO]
+  │ Type: KMAC
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go:68
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     65 	output := make([]byte, 32)
+  │ │     66 	kmac := sha3.NewKMAC256(key, customization)
+  │ │     67 	kmac.Write(message)
+  │ │ →   68 	kmac.Read(output)
+  │ │     69 	return output
+  │ │     70 }
+  │ │     71 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: kmac
+  │ Algorithm: KMAC
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   KMAC detected (SP 800-185). NIST-approved SHA-3 based MAC. KMAC-256 is quantum-safe.
+  │ Fix: KMAC is an excellent choice. KMAC-256 provides quantum-safe authentication.
+  │ Verify: sed -n '68p' /tmp/qramm/cryptoscan/crypto-samples/macs_and_kdfs.go
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #88 [INFO]
+  │ Type: Post-Quantum Crypto Library
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:10
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │      7 from liboqs import oqs
+  │ │      8 
+  │ │      9 # ML-KEM-768 key encapsulation (NIST Level 3)
+  │ │ →   10 kem = oqs.KeyEncapsulation("ML-KEM-768")
+  │ │     11 public_key = kem.generate_keypair()
+  │ │     12 ciphertext, shared_secret = kem.encap_secret(public_key)
+  │ │     13 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.KeyEncapsulation
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Post-quantum cryptography library detected. Good practice for quantum-safe migration.
+  │ Fix: Continue using PQC libraries. Ensure you're using NIST-approved algorithms (ML-KEM, ML-DSA, SLH-DSA).
+  │ Verify: sed -n '10p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #89 [INFO]
+  │ Type: ML-KEM Key Encapsulation
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:10
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │      7 from liboqs import oqs
+  │ │      8 
+  │ │      9 # ML-KEM-768 key encapsulation (NIST Level 3)
+  │ │ →   10 kem = oqs.KeyEncapsulation("ML-KEM-768")
+  │ │     11 public_key = kem.generate_keypair()
+  │ │     12 ciphertext, shared_secret = kem.encap_secret(public_key)
+  │ │     13 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.KeyEncapsulation("ML-KEM
+  │ Algorithm: ML-KEM
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   ML-KEM (FIPS 203) post-quantum key encapsulation detected. This is quantum-safe.
+  │ Fix: ML-KEM is NIST-approved and quantum-safe. Recommended for key exchange.
+  │ Verify: sed -n '10p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #90 [INFO]
+  │ Type: Post-Quantum Crypto Library
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:15
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     12 ciphertext, shared_secret = kem.encap_secret(public_key)
+  │ │     13 
+  │ │     14 # Also test Kyber naming
+  │ │ →   15 kyber_kem = oqs.KeyEncapsulation("Kyber768")
+  │ │     16 
+  │ │     17 # ============================================
+  │ │     18 # ML-DSA (FIPS 204) - Digital Signatures
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.KeyEncapsulation
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Post-quantum cryptography library detected. Good practice for quantum-safe migration.
+  │ Fix: Continue using PQC libraries. Ensure you're using NIST-approved algorithms (ML-KEM, ML-DSA, SLH-DSA).
+  │ Verify: sed -n '15p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #91 [INFO]
+  │ Type: ML-KEM Key Encapsulation
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:15
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     12 ciphertext, shared_secret = kem.encap_secret(public_key)
+  │ │     13 
+  │ │     14 # Also test Kyber naming
+  │ │ →   15 kyber_kem = oqs.KeyEncapsulation("Kyber768")
+  │ │     16 
+  │ │     17 # ============================================
+  │ │     18 # ML-DSA (FIPS 204) - Digital Signatures
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: Kyber768
+  │ Algorithm: ML-KEM
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   ML-KEM (FIPS 203) post-quantum key encapsulation detected. This is quantum-safe.
+  │ Fix: ML-KEM is NIST-approved and quantum-safe. Recommended for key exchange.
+  │ Verify: sed -n '15p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #92 [INFO]
+  │ Type: Post-Quantum Crypto Library
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:22
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     19 # ============================================
+  │ │     20 
+  │ │     21 # ML-DSA-65 signature (NIST Level 3)
+  │ │ →   22 sig = oqs.Signature("ML-DSA-65")
+  │ │     23 signer_public_key = sig.generate_keypair()
+  │ │     24 message = b"Hello, quantum-safe world!"
+  │ │     25 signature = sig.sign(message)
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.Signature
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Post-quantum cryptography library detected. Good practice for quantum-safe migration.
+  │ Fix: Continue using PQC libraries. Ensure you're using NIST-approved algorithms (ML-KEM, ML-DSA, SLH-DSA).
+  │ Verify: sed -n '22p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #93 [INFO]
+  │ Type: ML-DSA Digital Signature
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:22
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     19 # ============================================
+  │ │     20 
+  │ │     21 # ML-DSA-65 signature (NIST Level 3)
+  │ │ →   22 sig = oqs.Signature("ML-DSA-65")
+  │ │     23 signer_public_key = sig.generate_keypair()
+  │ │     24 message = b"Hello, quantum-safe world!"
+  │ │     25 signature = sig.sign(message)
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.Signature("ML-DSA
+  │ Algorithm: ML-DSA
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   ML-DSA (FIPS 204) post-quantum digital signature detected. This is quantum-safe.
+  │ Fix: ML-DSA is NIST-approved and quantum-safe. Recommended for digital signatures.
+  │ Verify: sed -n '22p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #94 [INFO]
+  │ Type: Post-Quantum Crypto Library
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:28
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     25 signature = sig.sign(message)
+  │ │     26 
+  │ │     27 # Also test Dilithium naming
+  │ │ →   28 dilithium_sig = oqs.Signature("Dilithium3")
+  │ │     29 
+  │ │     30 # ============================================
+  │ │     31 # SLH-DSA (FIPS 205) - Hash-based Signatures
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.Signature
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Post-quantum cryptography library detected. Good practice for quantum-safe migration.
+  │ Fix: Continue using PQC libraries. Ensure you're using NIST-approved algorithms (ML-KEM, ML-DSA, SLH-DSA).
+  │ Verify: sed -n '28p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #95 [INFO]
+  │ Type: ML-DSA Digital Signature
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:28
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     25 signature = sig.sign(message)
+  │ │     26 
+  │ │     27 # Also test Dilithium naming
+  │ │ →   28 dilithium_sig = oqs.Signature("Dilithium3")
+  │ │     29 
+  │ │     30 # ============================================
+  │ │     31 # SLH-DSA (FIPS 205) - Hash-based Signatures
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: Dilithium3
+  │ Algorithm: ML-DSA
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   ML-DSA (FIPS 204) post-quantum digital signature detected. This is quantum-safe.
+  │ Fix: ML-DSA is NIST-approved and quantum-safe. Recommended for digital signatures.
+  │ Verify: sed -n '28p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #96 [INFO]
+  │ Type: Post-Quantum Crypto Library
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:35
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     32 # ============================================
+  │ │     33 
+  │ │     34 # SLH-DSA-128f signature (fast variant)
+  │ │ →   35 slh_sig = oqs.Signature("SLH-DSA-128f")
+  │ │     36 
+  │ │     37 # SPHINCS+ naming
+  │ │     38 sphincs_sig = oqs.Signature("SPHINCS+-SHA2-128f")
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.Signature
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Post-quantum cryptography library detected. Good practice for quantum-safe migration.
+  │ Fix: Continue using PQC libraries. Ensure you're using NIST-approved algorithms (ML-KEM, ML-DSA, SLH-DSA).
+  │ Verify: sed -n '35p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #97 [INFO]
+  │ Type: SLH-DSA Hash-Based Signature
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:35
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     32 # ============================================
+  │ │     33 
+  │ │     34 # SLH-DSA-128f signature (fast variant)
+  │ │ →   35 slh_sig = oqs.Signature("SLH-DSA-128f")
+  │ │     36 
+  │ │     37 # SPHINCS+ naming
+  │ │     38 sphincs_sig = oqs.Signature("SPHINCS+-SHA2-128f")
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.Signature("SLH-DSA
+  │ Algorithm: SLH-DSA
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   SLH-DSA (FIPS 205) stateless hash-based signature detected. This is quantum-safe.
+  │ Fix: SLH-DSA is NIST-approved and quantum-safe. Good backup option for ML-DSA.
+  │ Verify: sed -n '35p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #98 [INFO]
+  │ Type: Post-Quantum Crypto Library
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:38
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     35 slh_sig = oqs.Signature("SLH-DSA-128f")
+  │ │     36 
+  │ │     37 # SPHINCS+ naming
+  │ │ →   38 sphincs_sig = oqs.Signature("SPHINCS+-SHA2-128f")
+  │ │     39 
+  │ │     40 # ============================================
+  │ │     41 # Hybrid Cryptography (Best Practice)
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.Signature
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Post-quantum cryptography library detected. Good practice for quantum-safe migration.
+  │ Fix: Continue using PQC libraries. Ensure you're using NIST-approved algorithms (ML-KEM, ML-DSA, SLH-DSA).
+  │ Verify: sed -n '38p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #99 [INFO]
+  │ Type: SLH-DSA Hash-Based Signature
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:38
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     35 slh_sig = oqs.Signature("SLH-DSA-128f")
+  │ │     36 
+  │ │     37 # SPHINCS+ naming
+  │ │ →   38 sphincs_sig = oqs.Signature("SPHINCS+-SHA2-128f")
+  │ │     39 
+  │ │     40 # ============================================
+  │ │     41 # Hybrid Cryptography (Best Practice)
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.Signature("SPHINCS
+  │ Algorithm: SLH-DSA
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   SLH-DSA (FIPS 205) stateless hash-based signature detected. This is quantum-safe.
+  │ Fix: SLH-DSA is NIST-approved and quantum-safe. Good backup option for ML-DSA.
+  │ Verify: sed -n '38p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #100 [INFO]
+  │ Type: ML-KEM Key Encapsulation
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:53
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     50 x25519_public = x25519_private.public_key()
+  │ │     51 
+  │ │     52 # PQC key encapsulation
+  │ │ →   53 mlkem_public, mlkem_private = mlkem768.GenerateKeyPair()
+  │ │     54 
+  │ │     55 # Hybrid shared secret = HKDF(x25519_shared || mlkem_shared)
+  │ │     56 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: mlkem768
+  │ Algorithm: ML-KEM
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   ML-KEM (FIPS 203) post-quantum key encapsulation detected. This is quantum-safe.
+  │ Fix: ML-KEM is NIST-approved and quantum-safe. Recommended for key exchange.
+  │ Verify: sed -n '53p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #101 [INFO]
+  │ Type: Post-Quantum Crypto Library
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:63
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     60 # ============================================
+  │ │     61 
+  │ │     62 # XMSS signature (requires state management)
+  │ │ →   63 xmss_sig = oqs.Signature("XMSS-SHA2_10_256")
+  │ │     64 
+  │ │     65 # LMS signature
+  │ │     66 lms_keypair = generate_lms_keypair()
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: oqs.Signature
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   Post-quantum cryptography library detected. Good practice for quantum-safe migration.
+  │ Fix: Continue using PQC libraries. Ensure you're using NIST-approved algorithms (ML-KEM, ML-DSA, SLH-DSA).
+  │ Verify: sed -n '63p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #102 [INFO]
+  │ Type: XMSS Stateful Signature
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:63
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     60 # ============================================
+  │ │     61 
+  │ │     62 # XMSS signature (requires state management)
+  │ │ →   63 xmss_sig = oqs.Signature("XMSS-SHA2_10_256")
+  │ │     64 
+  │ │     65 # LMS signature
+  │ │     66 lms_keypair = generate_lms_keypair()
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: XMSS-
+  │ Algorithm: XMSS
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   XMSS stateful hash-based signature detected (SP 800-208). Quantum-safe but requires careful state management.
+  │ Fix: XMSS is NIST-approved (SP 800-208). Ensure proper state management to prevent key reuse.
+  │ Verify: sed -n '63p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #103 [INFO]
+  │ Type: LMS/HSS Stateful Signature
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:66
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     63 xmss_sig = oqs.Signature("XMSS-SHA2_10_256")
+  │ │     64 
+  │ │     65 # LMS signature
+  │ │ →   66 lms_keypair = generate_lms_keypair()
+  │ │     67 lms_signature = lms_sign(message, lms_keypair)
+  │ │     68 
+  │ │     69 print("Post-quantum cryptography sample complete")
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: lms_keypair
+  │ Algorithm: LMS
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   LMS/HSS stateful hash-based signature detected (SP 800-208). Quantum-safe but requires careful state management.
+  │ Fix: LMS is NIST-approved (SP 800-208). Ensure proper state management to prevent key reuse.
+  │ Verify: sed -n '66p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #104 [INFO]
+  │ Type: LMS/HSS Stateful Signature
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:67
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     64 
+  │ │     65 # LMS signature
+  │ │     66 lms_keypair = generate_lms_keypair()
+  │ │ →   67 lms_signature = lms_sign(message, lms_keypair)
+  │ │     68 
+  │ │     69 print("Post-quantum cryptography sample complete")
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: lms_sign
+  │ Algorithm: LMS
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: MEDIUM
+  │ Description:
+  │   LMS/HSS stateful hash-based signature detected (SP 800-208). Quantum-safe but requires careful state management.
+  │ Fix: LMS is NIST-approved (SP 800-208). Ensure proper state management to prevent key reuse.
+  │ Verify: sed -n '67p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #105 [INFO]
+  │ Type: TLS Configuration
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:80
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     77 const tls = require('tls');
+  │ │     78 
+  │ │     79 const tlsOptions = {
+  │ │ →   80     minVersion: 'TLSv1.3',
+  │ │     81     maxVersion: 'TLSv1.3',
+  │ │     82     // Hybrid key exchange groups (when available)
+  │ │     83     // X25519MLKEM768 combines X25519 + ML-KEM-768
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: TLSv1.3
+  │ Algorithm: TLS
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: MEDIUM
+  │ Description:
+  │   TLS 1.2/1.3 detected. TLS 1.3 cipher suites using ECDHE are quantum-vulnerable for key exchange.
+  │ Fix: Monitor for hybrid TLS implementations with ML-KEM when available.
+  │ Verify: sed -n '80p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #106 [INFO]
+  │ Type: TLS Configuration
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:81
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     78 
+  │ │     79 const tlsOptions = {
+  │ │     80     minVersion: 'TLSv1.3',
+  │ │ →   81     maxVersion: 'TLSv1.3',
+  │ │     82     // Hybrid key exchange groups (when available)
+  │ │     83     // X25519MLKEM768 combines X25519 + ML-KEM-768
+  │ │     84     ecdhCurve: 'X25519'  // Until X25519MLKEM768 is widely supported
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: TLSv1.3
+  │ Algorithm: TLS
+  │ Quantum: [~] QUANTUM WEAKENED
+  │ Confidence: MEDIUM
+  │ Description:
+  │   TLS 1.2/1.3 detected. TLS 1.3 cipher suites using ECDHE are quantum-vulnerable for key exchange.
+  │ Fix: Monitor for hybrid TLS implementations with ML-KEM when available.
+  │ Verify: sed -n '81p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Reduced security margin against quantum attacks; acceptable with increased key sizes
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #107 [INFO]
+  │ Type: ML-KEM Key Encapsulation
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go:41
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │     38 // ============================================================================
+  │ │     39 
+  │ │     40 // GenerateRSAKey generates an RSA key pair - QUANTUM VULNERABLE
+  │ │ →   41 // Remediation: Migrate to ML-KEM (FIPS 203) for key encapsulation
+  │ │     42 func GenerateRSAKey() (*rsa.PrivateKey, error) {
+  │ │     43 	// RSA-2048 is quantum vulnerable
+  │ │     44 	privateKey, err := rsa.GenerateKey(rand.Reader, 2048)
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ML-KEM
+  │ Algorithm: ML-KEM
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: LOW
+  │ Description:
+  │   ML-KEM (FIPS 203) post-quantum key encapsulation detected. This is quantum-safe.
+  │ Fix: ML-KEM is NIST-approved and quantum-safe. Recommended for key exchange.
+  │ Verify: sed -n '41p' /tmp/qramm/cryptoscan/crypto-samples/crypto_samples.go
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #108 [INFO]
+  │ Type: Composite Digital Signature
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:106
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    103     return {
+  │ │    104         ecdsa: classicalSig,
+  │ │    105         mldsa: mldsaSig,
+  │ │ →  106         type: 'MLDSA65-ECDSA-P256'
+  │ │    107     };
+  │ │    108 }
+  │ │    109 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: MLDSA65-ECDSA-P256
+  │ Algorithm: Composite-Signature
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: LOW
+  │ Description:
+  │   Composite/hybrid digital signature detected. Combines classical and PQC signatures.
+  │ Fix: Composite signatures are excellent for PQC transition. Both signatures must verify.
+  │ Verify: sed -n '106p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #109 [INFO]
+  │ Type: ML-DSA Digital Signature
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js:106
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │    103     return {
+  │ │    104         ecdsa: classicalSig,
+  │ │    105         mldsa: mldsaSig,
+  │ │ →  106         type: 'MLDSA65-ECDSA-P256'
+  │ │    107     };
+  │ │    108 }
+  │ │    109 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: MLDSA65
+  │ Algorithm: ML-DSA
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: LOW
+  │ Description:
+  │   ML-DSA (FIPS 204) post-quantum digital signature detected. This is quantum-safe.
+  │ Fix: ML-DSA is NIST-approved and quantum-safe. Recommended for digital signatures.
+  │ Verify: sed -n '106p' /tmp/qramm/cryptoscan/crypto-samples/hybrid_crypto.js
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+  ┌── Finding #110 [INFO]
+  │ Type: ML-KEM Key Encapsulation
+  │ File: /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py:5
+  │
+  │ Source:
+  │ ┌────────────────────────────────────────────────────────
+  │ │      2 # For CryptoScan testing
+  │ │      3 
+  │ │      4 # ============================================
+  │ │ →    5 # ML-KEM (FIPS 203) - Key Encapsulation
+  │ │      6 # ============================================
+  │ │      7 from liboqs import oqs
+  │ │      8 
+  │ └────────────────────────────────────────────────────────
+  │
+  │ Match: ML-KEM
+  │ Algorithm: ML-KEM
+  │ Quantum: ✓  QUANTUM SAFE
+  │ Confidence: LOW
+  │ Description:
+  │   ML-KEM (FIPS 203) post-quantum key encapsulation detected. This is quantum-safe.
+  │ Fix: ML-KEM is NIST-approved and quantum-safe. Recommended for key exchange.
+  │ Verify: sed -n '5p' /tmp/qramm/cryptoscan/crypto-samples/pqc_algorithms.py
+  │ Impact: Standard cryptographic maintenance recommended
+  └────────────────────────────────────────────────────────────
+
+═══════════════════════════════════════════════════════════════
+  QRAMM CryptoScan - Quantum Readiness Assessment Tool
+  Part of the QRAMM Toolkit: https://qramm.org
+  Assess your organisation: https://qramm.org/quick-assessment.html
+  Developed by CSNP: https://csnp.org
+
+  CSNP Mission: Advancing cybersecurity through education,
+  research, and open-source tools that empower organizations.
+═══════════════════════════════════════════════════════════════
+

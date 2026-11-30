@@ -4,6 +4,9 @@
 package analyzer
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -356,10 +359,234 @@ func TestScanDependenciesUnknownFile(t *testing.T) {
 	}
 }
 
+// detectFileType names more files dependency manifests than ScanDependencies
+// has readers for. The scanner lists the others as skipped, so ReadsManifest
+// has to say which names have a reader, ignoring case as detectFileType does.
+func TestReadsManifest(t *testing.T) {
+	read := map[string]bool{
+		"package.json": true, "requirements.txt": true, "pyproject.toml": true, "go.mod": true,
+		"pom.xml": true, "cargo.toml": true, "gemfile": true, "gemfile.lock": true,
+	}
+	for name := range dependencyFiles {
+		if got := ReadsManifest(filepath.Join("repo", name)); got != read[name] {
+			t.Errorf("ReadsManifest(%q) = %v, want %v", name, got, read[name])
+		}
+	}
+	for name := range read {
+		if !dependencyFiles[name] {
+			t.Errorf("%s has a reader but is not classified as a dependency manifest", name)
+		}
+	}
+	for name, want := range map[string]bool{
+		"Cargo.toml": true, "Gemfile": true, "Pipfile": false, "BUILD.GRADLE": false, "build.gradle.kts": false,
+	} {
+		if got := ReadsManifest(filepath.Join("repo", name)); got != want {
+			t.Errorf("ReadsManifest(%q) = %v, want %v", name, got, want)
+		}
+	}
+
+	// ScanDependencies gives a manifest with no reader no findings and no
+	// error, even when it names a known library.
+	path := filepath.Join(t.TempDir(), "build.gradle")
+	gradle := "dependencies {\n    implementation 'org.bouncycastle:bcprov-jdk18on:1.77'\n}\n"
+	if err := os.WriteFile(path, []byte(gradle), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if findings, err := ScanDependencies(path); err != nil || len(findings) != 0 {
+		t.Errorf("ScanDependencies(%s) = %+v, %v; want no findings and no error", path, findings, err)
+	}
+}
+
 func TestScanDependenciesNonexistent(t *testing.T) {
 	_, err := ScanDependencies("/nonexistent/path/file.json")
 	if err == nil {
 		t.Error("Expected error for nonexistent file")
+	}
+}
+
+// A UTF-8 byte order mark at the start of a manifest is not part of its
+// content. Before it was removed, the package.json below failed to decode and
+// the requirements.txt line did not match a package name.
+func TestScanDependenciesRemovesAByteOrderMark(t *testing.T) {
+	tests := []struct {
+		name        string
+		content     string
+		wantLibrary string
+		wantVersion string
+	}{
+		{
+			name:        "package.json",
+			content:     "\xef\xbb\xbf" + `{"name": "fixture", "dependencies": {"crypto-js": "^4.2.0"}}` + "\n",
+			wantLibrary: "crypto-js",
+			wantVersion: "^4.2.0",
+		},
+		{
+			name:        "requirements.txt",
+			content:     "\xef\xbb\xbfcryptography==41.0.0\n",
+			wantLibrary: "cryptography",
+			wantVersion: "41.0.0",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), tt.name)
+			if err := os.WriteFile(path, []byte(tt.content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+
+			findings, err := ScanDependencies(path)
+			if err != nil {
+				t.Fatalf("ScanDependencies failed: %v", err)
+			}
+			if len(findings) != 1 || findings[0].Library.Name != tt.wantLibrary || findings[0].Version != tt.wantVersion {
+				t.Errorf("findings = %+v, want one for %s %s", findings, tt.wantLibrary, tt.wantVersion)
+			}
+		})
+	}
+}
+
+// A package.json key is read only when it is "dependencies" or
+// "devDependencies" as written, as npm reads it. The scanner used to match
+// the keys without regard to case, so the packages under "Dependencies" were
+// scanned, and a "DevDependencies" holding a string stopped the file from
+// being decoded.
+func TestScanDependenciesReadsPackageJSONKeysAsWritten(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+		// want lists the libraries found, by name and version.
+		want []string
+	}{
+		{
+			name:    "DevDependencies holding a string is not decoded",
+			content: `{"name": "fixture", "version": "1.0.0", "dependencies": {"crypto-js": "^4.2.0"}, "DevDependencies": "none"}` + "\n",
+			want:    []string{"crypto-js ^4.2.0"},
+		},
+		{
+			name:    "Dependencies is not read",
+			content: `{"name": "fixture", "version": "1.0.0", "Dependencies": {"crypto-js": "^4.2.0"}}` + "\n",
+			want:    nil,
+		},
+		{
+			name:    "DEPENDENCIES holding an array is not decoded",
+			content: `{"DEPENDENCIES": ["crypto-js"], "devDependencies": {"bcrypt": "^5.0.0"}}` + "\n",
+			want:    []string{"bcrypt ^5.0.0"},
+		},
+		// A repeated key keeps its last value, as npm keeps it.
+		{
+			name:    "repeated dependencies keeps the last list",
+			content: `{"dependencies": {"node-forge": "^1.3.0"}, "dependencies": {"crypto-js": "^4.2.0"}}` + "\n",
+			want:    []string{"crypto-js ^4.2.0"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "package.json")
+			if err := os.WriteFile(path, []byte(tt.content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+
+			findings, err := ScanDependencies(path)
+			if err != nil {
+				t.Fatalf("ScanDependencies failed: %v", err)
+			}
+			var got []string
+			for _, f := range findings {
+				got = append(got, f.Library.Name+" "+f.Version)
+			}
+			if fmt.Sprint(got) != fmt.Sprint(tt.want) {
+				t.Errorf("findings = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+// A package.json that cannot be decoded returns a *ManifestError with the
+// line where decoding stopped. It used to return no findings and no error.
+func TestScanDependenciesReportsPackageJSONThatCannotBeDecoded(t *testing.T) {
+	tests := []struct {
+		name     string
+		content  string
+		wantLine int
+		// wantReason is the reason for a value of the wrong type. When it is
+		// empty the file is not valid JSON, and the reason is the decoder's
+		// own message after "not valid JSON: ".
+		wantReason string
+	}{
+		{name: "empty file", content: "", wantLine: 1},
+		{name: "unclosed object", content: `{"dependencies": {"crypto-js": "^4.2.0"}` + "\n", wantLine: 1},
+		{
+			name:     "comma before a closing brace",
+			content:  "{\n  \"dependencies\": {\n    \"crypto-js\": \"^4.2.0\",\n  }\n}\n",
+			wantLine: 4,
+		},
+		{
+			name:     "merge conflict marker",
+			content:  "{\n<<<<<<< HEAD\n  \"dependencies\": {}\n}\n",
+			wantLine: 2,
+		},
+		// Only the UTF-8 byte order mark is removed. A UTF-16 file is not
+		// decoded.
+		{name: "UTF-16 byte order mark", content: "\xff\xfe{\x00}\x00", wantLine: 1},
+		{
+			name:       "array at the top level",
+			content:    "[]\n",
+			wantLine:   1,
+			wantReason: "unexpected JSON array at the top level",
+		},
+		{
+			name:       "dependencies as an array",
+			content:    "{\n  \"name\": \"fixture\",\n  \"dependencies\": [\"crypto-js\"]\n}\n",
+			wantLine:   3,
+			wantReason: `unexpected JSON array in "dependencies"`,
+		},
+		{
+			name:       "version as a number",
+			content:    "{\"devDependencies\": {\n  \"crypto-js\": 4\n}}\n",
+			wantLine:   2,
+			wantReason: `unexpected JSON number in "devDependencies"`,
+		},
+		// The string under "Dependencies" is not decoded, so decoding stops
+		// at the array under "dependencies" on the next line.
+		{
+			name:       "array under dependencies after a string under Dependencies",
+			content:    "{\n  \"Dependencies\": \"none\",\n  \"dependencies\": [\"crypto-js\"]\n}\n",
+			wantLine:   3,
+			wantReason: `unexpected JSON array in "dependencies"`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "package.json")
+			if err := os.WriteFile(path, []byte(tt.content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			want := tt.wantReason
+			if want == "" {
+				var v any
+				var syntaxErr *json.SyntaxError
+				if err := json.Unmarshal([]byte(tt.content), &v); !errors.As(err, &syntaxErr) {
+					t.Fatalf("fixture is not a JSON syntax error: %v", err)
+				}
+				want = "not valid JSON: " + syntaxErr.Error()
+			}
+
+			findings, err := ScanDependencies(path)
+
+			var manifestErr *ManifestError
+			if !errors.As(err, &manifestErr) {
+				t.Fatalf("err = %v, want a *ManifestError", err)
+			}
+			if manifestErr.Path != path || manifestErr.Line != tt.wantLine || manifestErr.Reason != want {
+				t.Errorf("error = %+v, want path %s, line %d and reason %q", *manifestErr, path, tt.wantLine, want)
+			}
+			if wantText := fmt.Sprintf("%s:%d: %s", path, tt.wantLine, want); err.Error() != wantText {
+				t.Errorf("err.Error() = %q, want %q", err.Error(), wantText)
+			}
+			if len(findings) != 0 {
+				t.Errorf("findings = %+v, want none", findings)
+			}
+		})
 	}
 }
 

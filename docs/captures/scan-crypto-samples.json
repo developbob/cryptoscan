@@ -1,0 +1,31 @@
+{
+  "capture": "scan-crypto-samples.txt",
+  "command": "cryptoscan scan crypto-samples",
+  "version": "1.5.0",
+  "build": "go test -ldflags \"-X github.com/csnp/cryptoscan/pkg/version.value=1.5.0\" ./internal/cli -run TestReadmeExcerptIsCurrent -update-capture=/tmp/qramm/cryptoscan",
+  "commit": "c43deac47c8e15d09c528460ad02e589b1f15152",
+  "fixture": "crypto-samples",
+  "workingDirectory": "/tmp/qramm/cryptoscan",
+  "invocation": "run in-process by TestReadmeExcerptIsCurrent from a directory holding only crypto-samples copied from the commit, stdout and stderr joined into one pipe (so no color), with HOME set to a new empty directory",
+  "capturedAt": "2026-10-18T15:49:33Z",
+  "exitCode": 1,
+  "lineCount": 3230,
+  "outputSha256": "ef02c696c9f1941aaa829f2fb9090bbb0642729d4bd4fd8271aedcddd1637beb",
+  "excerpt": {
+    "doc": "README.md",
+    "startLine": 1,
+    "endLine": 168,
+    "elidedLines": [
+      [
+        6,
+        123
+      ],
+      [
+        164,
+        164
+      ]
+    ],
+    "elisionMarker": "  ...",
+    "sha256": "ee5eb3b1eb7a3f367ad7a52613ec9feb2662d3d02b433a1c47b29ff918f17d0f"
+  }
+}

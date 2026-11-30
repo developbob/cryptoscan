@@ -4,6 +4,12 @@
 // Package types contains shared type definitions
 package types
 
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+)
+
 // Severity levels for findings
 type Severity int
 
@@ -92,6 +98,40 @@ func (s Severity) String() string {
 	}
 }
 
+// MarshalJSON writes a severity by name, such as "HIGH", which is how
+// summary.bySeverity, the text report, CSV and the patterns list name it.
+func (s Severity) MarshalJSON() ([]byte, error) {
+	return json.Marshal(s.String())
+}
+
+// UnmarshalJSON reads a severity by name, in any case. It also reads the
+// number 0 (INFO) to 4 (CRITICAL) that JSON reports from earlier releases
+// carry, so that such a report still loads as a baseline.
+func (s *Severity) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		return nil
+	}
+	var name string
+	if err := json.Unmarshal(data, &name); err == nil {
+		for level := SeverityInfo; level <= SeverityCritical; level++ {
+			if strings.EqualFold(name, level.String()) {
+				*s = level
+				return nil
+			}
+		}
+		return fmt.Errorf("unknown severity %q", name)
+	}
+	var level int
+	if err := json.Unmarshal(data, &level); err != nil {
+		return fmt.Errorf("severity must be a name such as \"HIGH\" or a number from 0 to 4, not %s", data)
+	}
+	if level < int(SeverityInfo) || level > int(SeverityCritical) {
+		return fmt.Errorf("severity %d is outside 0 (INFO) to 4 (CRITICAL)", level)
+	}
+	*s = Severity(level)
+	return nil
+}
+
 // QuantumRisk indicates quantum vulnerability status
 type QuantumRisk string
 
@@ -120,7 +160,14 @@ const (
 	FindingTypeConfig     FindingType = "config"     // Configuration setting
 	FindingTypeSecret     FindingType = "secret"     // Exposed key/secret
 	FindingTypeProtocol   FindingType = "protocol"   // Protocol configuration (TLS, etc.)
+	FindingTypeTrust      FindingType = "trust"      // Certificate whose key, or whose issuer's key, is listed
 )
+
+// CategoryTrust is the category of the findings raised when a certificate's
+// public key, or the key its signature verifies under, is one the trust key
+// table lists. They are trust findings, not quantum findings: the migration
+// score, the QRAMM levels and the CBOM components leave them out.
+const CategoryTrust = "Trust"
 
 // SourceContext represents lines of source code around a finding
 type SourceContext struct {
@@ -140,6 +187,7 @@ type SourceLine struct {
 // Finding represents a single cryptographic finding
 type Finding struct {
 	ID              string             `json:"id"`
+	PatternID       string             `json:"patternId"` // Pattern that raised the finding, as "patterns list" prints it, or DEP-<library name>; ID adds where the finding is
 	Type            string             `json:"type"`
 	FindingType     FindingType        `json:"findingType"`
 	Category        string             `json:"category"`
@@ -164,6 +212,9 @@ type Finding struct {
 	FileType        string             `json:"fileType,omitempty"` // code, config, docs, etc.
 	Description     string             `json:"description"`
 	Remediation     string             `json:"remediation,omitempty"`
+	Fix             string             `json:"fix"`              // One concrete change for this algorithm in this language
+	Guidance        string             `json:"guidance"`         // Advice for a finding that needs no change, set instead of Fix
+	Verify          string             `json:"verify"`           // Shell command that prints the matched line
 	Impact          string             `json:"impact,omitempty"` // Business impact description
 	Effort          string             `json:"effort,omitempty"` // Migration effort estimate
 	References      []string           `json:"references,omitempty"`
@@ -177,6 +228,39 @@ type Finding struct {
 	// operational match over a narrative one at the same location, which is
 	// what makes the default report a subset of --include-narrative.
 	Narrative bool `json:"-"`
+
+	// EvidenceKind names the scanner rule that decided the match's context,
+	// for the summary's byEvidence counts. It is not serialized per finding.
+	EvidenceKind string `json:"-"`
+}
+
+// MarshalJSON writes the finding with the "algorithm" and "keySize" keys on
+// every finding: null when the pattern names no algorithm or records no key
+// size, so that a reader can index both keys without checking for them.
+// Reading such a finding back with encoding/json gives "" and 0.
+func (f Finding) MarshalJSON() ([]byte, error) {
+	// plain has Finding's fields and none of its methods, so marshaling it
+	// does not call this method again. The two fields below are less deeply
+	// nested than plain's fields of the same JSON name, so they replace them.
+	type plain Finding
+	out := struct {
+		plain
+		Algorithm *string `json:"algorithm"`
+		KeySize   *int    `json:"keySize"`
+	}{plain: plain(f)}
+	if f.Algorithm != "" {
+		out.Algorithm = &f.Algorithm
+	}
+	if f.KeySize != 0 {
+		out.KeySize = &f.KeySize
+	}
+	return json.Marshal(out)
+}
+
+// IsTrust reports whether the finding is a trust finding, one in the
+// CategoryTrust category.
+func (f *Finding) IsTrust() bool {
+	return f.Category == CategoryTrust
 }
 
 // Priority calculates a priority score for sorting (higher = more urgent)
@@ -252,6 +336,17 @@ type MigrationScore struct {
 	ByAlgorithm     map[string]int  `json:"byAlgorithm,omitempty"`    // Count by algorithm name
 	TopRiskFiles    []FileRiskScore `json:"topRiskFiles,omitempty"`   // Highest risk files
 	QRAMMReadiness  *QRAMMReadiness `json:"qrammReadiness,omitempty"` // QRAMM dimension readiness
+
+	// Method states how Score was computed, with this scan's own counts, so a
+	// reader can check the number. TestDirectoryFindings counts the findings
+	// under a directory named test, tests, __tests__, spec or specs below the
+	// scanned directory; they are weighted the same as every other finding.
+	Method                string `json:"method"`
+	TestDirectoryFindings int    `json:"testDirectoryFindings"`
+
+	// TrustFindings counts the trust findings left out of every count above.
+	// Method states it, so it is not serialized on its own.
+	TrustFindings int `json:"-"`
 }
 
 // FileRiskScore represents risk score for a single file

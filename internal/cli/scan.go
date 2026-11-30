@@ -4,10 +4,15 @@
 package cli
 
 import (
-	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -29,13 +34,14 @@ var (
 	minSeverity        string
 	noColor            bool
 	jsonPretty         bool
-	scanGitHistory     bool
 	groupBy            string
 	contextLines       int
 	streamFindings     bool
 	includeImports     bool
 	includeQuantumSafe bool
 	includeNarrative   bool
+	includeSkipped     bool
+	includeReports     bool
 	verbose            bool
 
 	// CI/CD flexibility flags
@@ -44,7 +50,32 @@ var (
 	failOn           string // --fail-on "high"
 	baselineFile     string // --baseline "baseline.json"
 	configFile       string // --config ".cryptoscan.yaml"
+	noConfig         bool   // --no-config
 )
+
+// formatNames lists the values --format accepts, severityNames the values
+// --min-severity and --fail-on accept, lowest first, and groupByNames the
+// values --group-by accepts. The flag help and the error for an unknown value
+// are both built from these lists.
+var (
+	formatNames   = []string{"text", "json", "csv", "sarif", "cbom"}
+	severityNames = []string{"info", "low", "medium", "high", "critical"}
+	groupByNames  = []string{"file"}
+)
+
+// includeSkippedUsage is the --include-skipped help of every command that
+// scans, so that the flag reads the same wherever the report suggests it.
+const includeSkippedUsage = "Scan the directories left out by default, such as .git, node_modules, vendor, dist, build, examples and testdata"
+
+// includeReportsUsage is the --include-reports help of every command that
+// scans, for the same reason. The file --output names is left out for being
+// that file, not for how it starts, so the flag does not read it.
+const includeReportsUsage = "Scan as source the files left out because they start like a CryptoScan report"
+
+// progressShown records whether the running scan prints the in-place
+// progress line, so that the line is cleared before anything else is printed
+// and only then: a stream that never carried the line has no cursor to move.
+var progressShown bool
 
 var scanCmd = &cobra.Command{
 	Use:   "scan [path or URL]",
@@ -60,27 +91,41 @@ The scanner detects:
   - TLS/SSL settings
   - Crypto library imports
 
-Quantum-safe algorithms, including AES and the SHA-2 family, are detected but
-withheld from the default report because they need no migration. Pass
---include-quantum-safe to see them.
+The report classes SHA-2 and AES as PARTIAL: a quantum computer weakens them
+but does not break them, so they need no post-quantum migration. SHA-2
+findings, and AES findings at INFO severity other than AES-GCM and AES-ECB,
+are left out of the default report; pass --include-quantum-safe to list
+them. Post-quantum algorithms such as ML-KEM are classed SAFE and are
+reported without that flag.
 
 Not detected: DSA. Standalone DSA key generation is not matched by any
 pattern, so a codebase using it will not be told that it is quantum
-vulnerable. Detection is matched on whole words, so a compound identifier
-such as RSAPrivateKey or AESCipher is not matched either.
+vulnerable. The RSA-001 and AES-001 patterns match whole words only, so a
+compound identifier such as RSAPrivateKey or AESCipher is not matched
+either. Some other patterns match inside a longer word:
+CERT-VALIDATION-BYPASS-001 reports ssl_verify=False by matching
+verify=False, and RNG-WEAK-001 matches key inside apiKey. Run
+cryptoscan patterns list --format json to see each pattern's regular
+expression.
 
 Output formats:
   - text:  Human-readable console output (default)
   - json:  JSON format for programmatic processing
+  - csv:   Comma-separated values, one finding per row
   - sarif: SARIF format for security tool integration
   - cbom:  Cryptographic Bill of Materials
 
 CI/CD Integration:
   --ignore              Suppress specific pattern IDs (e.g., "RSA-001,CERT-*")
   --ignore-category     Suppress entire categories (e.g., "Certificate,Library Import")
-  --fail-on             Exit non-zero if findings at this severity or higher
+  --fail-on             Exit non-zero if findings at this severity or higher,
+                        if any file could not be analyzed, or if a config
+                        file found without --config removed a finding at
+                        this severity or higher. Without it,
+                        the scan exits 1 when any finding is CRITICAL
   --baseline            Only report new findings compared to baseline JSON
   --config              Path to .cryptoscan.yaml config file
+  --no-config           Do not read a config file; use only command-line options
 
 Inline Suppression:
   // cryptoscan:ignore                  Ignore all findings on this line
@@ -104,34 +149,97 @@ Examples:
 }
 
 func init() {
-	scanCmd.Flags().StringVarP(&outputFormat, "format", "f", "text", "Output format: text, json, csv, sarif, cbom")
+	scanCmd.Flags().StringVarP(&outputFormat, "format", "f", "text", "Output format: "+strings.Join(formatNames, ", "))
 	scanCmd.Flags().StringVarP(&outputFile, "output", "o", "", "Output file (default: stdout)")
 	scanCmd.Flags().StringVarP(&includeGlobs, "include", "i", "", "File patterns to include (comma-separated)")
-	scanCmd.Flags().StringVarP(&excludeGlobs, "exclude", "e", "", "File patterns to exclude (comma-separated)")
-	scanCmd.Flags().IntVarP(&maxDepth, "max-depth", "d", 0, "Maximum directory depth (0 = unlimited). NOT YET IMPLEMENTED: the value is accepted and ignored")
-	scanCmd.Flags().BoolVarP(&showProgress, "progress", "p", false, "Show scan progress")
-	scanCmd.Flags().StringVar(&minSeverity, "min-severity", "info", "Minimum severity to report: info, low, medium, high, critical")
+	scanCmd.Flags().StringVarP(&excludeGlobs, "exclude", "e", "", "File and directory patterns to exclude (comma-separated): a pattern without / matches a name at any depth (vendor, *_test.go), a pattern ending in /* or /** skips that directory and everything in it (vendor/*), and any other pattern is matched against the path from the scan root (src/*.pb.go)")
+	scanCmd.Flags().IntVarP(&maxDepth, "max-depth", "d", 0, "Maximum directory depth (0 = unlimited): 1 scans only the files directly in the target, 2 adds the files in its subdirectories, and so on")
+	scanCmd.Flags().BoolVarP(&showProgress, "progress", "p", false, "Show scan progress: the number of files scanned so far, updated in place (text output on a terminal)")
+	scanCmd.Flags().StringVar(&minSeverity, "min-severity", "info", "Minimum severity to report: "+strings.Join(severityNames, ", "))
 	scanCmd.Flags().BoolVar(&noColor, "no-color", false, "Disable colored output")
 	scanCmd.Flags().BoolVar(&jsonPretty, "pretty", false, "Pretty print JSON output")
-	scanCmd.Flags().BoolVar(&scanGitHistory, "git-history", false, "Scan Git history (slower). NOT YET IMPLEMENTED: only the working tree is scanned")
-	scanCmd.Flags().StringVarP(&groupBy, "group-by", "g", "", "Group output by: file. NOT YET IMPLEMENTED: severity, category and quantum are accepted and ignored")
-	scanCmd.Flags().IntVarP(&contextLines, "context", "c", 3, "Number of context lines to show around findings. NOT YET IMPLEMENTED: the report always shows 3")
-	scanCmd.Flags().BoolVar(&streamFindings, "stream", true, "Show findings as they are discovered")
+	scanCmd.Flags().StringVarP(&groupBy, "group-by", "g", "", "Group the text report by: "+strings.Join(groupByNames, ", "))
+	scanCmd.Flags().IntVarP(&contextLines, "context", "c", 3, "Lines of source to show before and after each finding")
+	scanCmd.Flags().BoolVar(&streamFindings, "stream", true, "Show findings as they are discovered, up to the first "+strconv.Itoa(maxStreamedMatches)+" matches")
 	scanCmd.Flags().BoolVar(&includeImports, "include-imports", false, "Include library import findings (normally suppressed as low-value)")
-	scanCmd.Flags().BoolVar(&includeQuantumSafe, "include-quantum-safe", false, "Include quantum-safe algorithm findings (SHA-256, AES-256)")
+	scanCmd.Flags().BoolVar(&includeQuantumSafe, "include-quantum-safe", false, "Include the SHA-2 and AES findings left out by default, which the report classes as PARTIAL")
 	scanCmd.Flags().BoolVar(&includeNarrative, "include-narrative", false, "Include algorithms named in prose, log messages, documentation and config keys")
-	scanCmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Show all findings including imports, quantum-safe algorithms and narrative mentions")
+	scanCmd.Flags().BoolVar(&includeSkipped, "include-skipped", false, includeSkippedUsage)
+	scanCmd.Flags().BoolVar(&includeReports, "include-reports", false, includeReportsUsage)
+	scanCmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Show all findings including imports, the SHA-2 and AES findings left out by default, and narrative mentions")
 
 	// CI/CD flexibility flags
 	scanCmd.Flags().StringVar(&ignorePatterns, "ignore", "", "Pattern IDs to ignore (comma-separated, e.g., \"RSA-001,CERT-*\")")
 	scanCmd.Flags().StringVar(&ignoreCategories, "ignore-category", "", "Categories to ignore (comma-separated, e.g., \"Certificate,Library Import\")")
-	scanCmd.Flags().StringVar(&failOn, "fail-on", "", "Exit non-zero if findings at this severity or higher (info, low, medium, high, critical)")
+	scanCmd.Flags().StringVar(&failOn, "fail-on", "", "Exit non-zero if findings at this severity or higher ("+strings.Join(severityNames, ", ")+"), if any file could not be analyzed, or if a config file found without --config removed a finding at this severity or higher. When neither this flag nor failOn in the config file is set, the scan exits 1 when any finding is CRITICAL")
 	scanCmd.Flags().StringVar(&baselineFile, "baseline", "", "Baseline JSON file - only report new findings")
 	scanCmd.Flags().StringVar(&configFile, "config", "", "Config file path (default: auto-detect .cryptoscan.yaml)")
+	scanCmd.Flags().BoolVar(&noConfig, "no-config", false, "Do not read a config file; use only command-line options")
 }
 
 func runScan(cmd *cobra.Command, args []string) error {
-	target := args[0]
+	return exitWith(scanTarget(cmd, args[0]))
+}
+
+// scanTarget runs the scan command and returns the exit code it ends with.
+func scanTarget(cmd *cobra.Command, target string) (int, error) {
+	opts := pipelineOptions{failOn: failOn, gate: failOn != ""}
+	results, threshold, err := scanPipeline(cmd, target, opts)
+	if err != nil {
+		return 0, err
+	}
+	if opts.gate {
+		return gateExitCode(results, threshold, opts.gateThreshold()), nil
+	}
+	return exitCode(results, threshold, true), nil
+}
+
+// pipelineOptions is what a command presets before the scan pipeline runs.
+// scan, cbom and gate are one pipeline with three entry points; they differ
+// only in these fields and in the flags they offer.
+type pipelineOptions struct {
+	// failOn is the threshold given on the command line, or empty when none
+	// was given. A failOn in the config file applies only when it is empty.
+	failOn string
+	// gate marks a run whose pass or fail the command line asked for: scan
+	// with --fail-on, and gate. A failOn in the config file does not make a
+	// run one, since the file whose rules would fail the run could as well
+	// leave failOn out. Such a run does not go on without a config file it
+	// found but could not parse, a failOn in a file it found may lower its
+	// threshold but not raise it, and its exit code is gateExitCode.
+	gate bool
+	// formats lists the output formats the command writes. A config file
+	// format outside it is ignored. Nil accepts every format.
+	formats []string
+	// inventory marks a report that lists everything found. A baseline or a
+	// minimum severity from the config file does not filter it.
+	inventory bool
+	// quantumSafe includes the quantum-safe findings whatever
+	// --include-quantum-safe says.
+	quantumSafe bool
+	// view, when set, builds the report for the output format in place of the
+	// scan reports. A view is printed alone: no banner, and no findings
+	// streamed while the scan runs.
+	view func(format string) reporter.Reporter
+}
+
+// gateThreshold is the threshold the command line of a gated run set: the
+// --fail-on value, or gate's default when gate ran without the flag. scan is
+// gated only with --fail-on, so the default is gate's alone.
+func (o pipelineOptions) gateThreshold() string {
+	if o.failOn != "" {
+		return o.failOn
+	}
+	return defaultGateFailOn
+}
+
+// scanPipeline scans target, writes the report, and returns the results with
+// the fail-on threshold that the command line and config file settled on.
+func scanPipeline(cmd *cobra.Command, target string, opts pipelineOptions) (*scanner.Results, string, error) {
+	// Cobra has parsed the arguments and flags by the time RunE runs, so an
+	// error from here on is a runtime failure. The usage block would bury the
+	// message and does not help fix it.
+	cmd.SilenceUsage = true
 
 	// Disable colour when the output is not a terminal, so that redirecting to
 	// a file or piping into another tool produces clean text rather than ANSI
@@ -143,10 +251,15 @@ func runScan(cmd *cobra.Command, args []string) error {
 		}
 	}
 
+	if noConfig && configFile != "" {
+		return nil, "", fmt.Errorf("--config and --no-config cannot be used together")
+	}
+
 	// Load config file (explicit or auto-detected)
 	var cfgFile *config.Config
 	cfgPath := configFile
-	if cfgPath == "" {
+	cfgSource := scanner.ConfigSourceFlag
+	if cfgPath == "" && !noConfig {
 		// Auto-detect config file starting from target directory
 		startDir := target
 		if isURL(target) {
@@ -154,6 +267,7 @@ func runScan(cmd *cobra.Command, args []string) error {
 		}
 		if absPath, err := filepath.Abs(startDir); err == nil {
 			cfgPath = config.FindConfigFile(absPath)
+			cfgSource = autoConfigSource(cfgPath, absPath, isURL(target))
 		}
 	}
 	if cfgPath != "" {
@@ -161,8 +275,27 @@ func runScan(cmd *cobra.Command, args []string) error {
 			cfgFile = loaded
 		} else if configFile != "" {
 			// Only error if explicitly specified
-			return fmt.Errorf("failed to load config file %s: %w", cfgPath, err)
+			return nil, "", withHint(fmt.Errorf("failed to load config file %s: %w", cfgPath, err),
+				"Check the --config path, or leave out --config to look for .cryptoscan.yaml automatically.")
+		} else if opts.gate {
+			// The user may believe this file's rules are active, and a pass
+			// or fail decided without them is not the one they set up.
+			return nil, "", withHint(fmt.Errorf("config file %s could not be parsed: %w", cfgPath, err),
+				unparsableConfigHint(cmd))
+		} else {
+			// The user may believe this file's rules are active, so say that
+			// they are not.
+			fmt.Fprintf(os.Stderr, "Warning: config file %s could not be parsed and was not applied: %v\n", cfgPath, err)
 		}
+		if absCfg, err := filepath.Abs(cfgPath); err == nil {
+			cfgPath = absCfg
+		}
+	}
+
+	// Reject an unknown format or severity, from a flag or the config file,
+	// before anything is scanned or printed.
+	if err := checkOptionValues(cfgFile, cfgPath); err != nil {
+		return nil, "", err
 	}
 
 	// Parse include/exclude patterns
@@ -179,17 +312,6 @@ func runScan(cmd *cobra.Command, args []string) error {
 			excludes[i] = strings.TrimSpace(excludes[i])
 		}
 	}
-
-	// Add default excludes
-	defaultExcludes := []string{
-		".git/*", ".svn/*", ".hg/*",
-		"node_modules/*", "vendor/*", "venv/*", ".venv/*",
-		"__pycache__/*", "*.pyc",
-		"dist/*", "build/*", "target/*",
-		"*.min.js", "*.min.css",
-		"*.lock", "package-lock.json", "yarn.lock",
-	}
-	excludes = append(excludes, defaultExcludes...)
 
 	// Parse ignore patterns from CLI flags
 	var ignoreIDs, ignoreCats []string
@@ -208,30 +330,75 @@ func runScan(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	// Merge config file settings (CLI flags take precedence)
-	effectiveMinSeverity := minSeverity
-	effectiveFailOn := failOn
+	// Merge config file settings (CLI flags take precedence). The file's
+	// suppression rules go to the scanner separately from the command-line
+	// ones, so that what each removes can be counted in the report.
+	effectiveFailOn := opts.failOn
+	// failOnCap is the threshold a file's failOn was not allowed to raise, or
+	// empty when the file's failOn was not held back for that.
+	failOnCap := ""
 	effectiveBaseline := baselineFile
+	baselineFromConfig := false
+	var cfgRules *scanner.ConfigFileRules
 	if cfgFile != nil {
-		// Add config file ignore patterns (CLI patterns take precedence)
-		ignoreIDs = append(ignoreIDs, cfgFile.Ignore.Patterns...)
-		ignoreCats = append(ignoreCats, cfgFile.Ignore.Categories...)
-		excludes = append(excludes, cfgFile.Ignore.Files...)
+		cfgRules = &scanner.ConfigFileRules{
+			Path:             cfgPath,
+			Source:           cfgSource,
+			IgnoreIDs:        cfgFile.Ignore.Patterns,
+			IgnoreCategories: cfgFile.Ignore.Categories,
+			IgnoreFiles:      cfgFile.Ignore.Files,
+		}
 
 		// Use config file settings if CLI flags not set
-		if effectiveMinSeverity == "info" && cfgFile.MinSeverity != "" {
-			effectiveMinSeverity = cfgFile.MinSeverity
+		if minSeverity == "info" && cfgFile.MinSeverity != "" && !opts.inventory {
+			sev, err := parseSeverity(cfgFile.MinSeverity)
+			if err != nil {
+				return nil, "", err
+			}
+			cfgRules.MinSeverity = sev
+			cfgRules.HasMinSeverity = true
 		}
 		if effectiveFailOn == "" && cfgFile.FailOn != "" {
-			effectiveFailOn = cfgFile.FailOn
+			// A gated run keeps the threshold its command line set against a
+			// file it found rather than was given: such a file may lower the
+			// threshold, not raise it. scan is gated only with --fail-on,
+			// which the file does not override, so this holds back a failOn
+			// only in a gate run without --fail-on.
+			if opts.gate && cfgSource != scanner.ConfigSourceFlag && severityAbove(cfgFile.FailOn, opts.gateThreshold()) {
+				failOnCap = strings.ToLower(opts.gateThreshold())
+			} else {
+				effectiveFailOn = cfgFile.FailOn
+			}
 		}
-		if effectiveBaseline == "" && cfgFile.Baseline != "" {
+		if effectiveBaseline == "" && cfgFile.Baseline != "" && !opts.inventory {
+			// A relative path in the file is read from the file's own
+			// directory, so the same file works from any working directory.
+			// --baseline on the command line stays relative to the working
+			// directory, and an absolute path is used as written.
 			effectiveBaseline = cfgFile.Baseline
+			if !filepath.IsAbs(effectiveBaseline) {
+				effectiveBaseline = filepath.Join(filepath.Dir(cfgPath), effectiveBaseline)
+			}
+			baselineFromConfig = true
 		}
-		if outputFormat == "text" && cfgFile.Format != "" {
+		if outputFormat == "text" && cfgFile.Format != "" &&
+			(opts.formats == nil || slices.Contains(opts.formats, cfgFile.Format)) {
 			outputFormat = cfgFile.Format
 		}
 	}
+	outputFormat = strings.ToLower(outputFormat)
+	minSev, err := parseSeverity(minSeverity)
+	if err != nil {
+		return nil, "", err
+	}
+	if _, err := parseSeverity(effectiveFailOn); err != nil {
+		return nil, "", err
+	}
+
+	// A repository URL can carry a user name and password for the clone. The
+	// scanner is given the target as it was typed; every copy the program
+	// prints or saves is shownTarget, which leaves them out.
+	shownTarget := displayTarget(target)
 
 	// Create scanner config
 	cfg := scanner.Config{
@@ -240,129 +407,237 @@ func runScan(cmd *cobra.Command, args []string) error {
 		ExcludeGlobs:       excludes,
 		MaxDepth:           maxDepth,
 		ShowProgress:       showProgress,
-		ScanGitHistory:     scanGitHistory,
-		MinSeverity:        parseSeverity(effectiveMinSeverity),
-		IncludeImports:     includeImports || verbose,     // Include if explicitly set or verbose mode
-		IncludeQuantumSafe: includeQuantumSafe || verbose, // Include if explicitly set or verbose mode
-		IncludeNarrative:   includeNarrative || verbose,   // Include if explicitly set or verbose mode
+		ContextLines:       contextLines,
+		MinSeverity:        minSev,
+		IncludeImports:     includeImports || verbose,                         // Include if explicitly set or verbose mode
+		IncludeQuantumSafe: includeQuantumSafe || verbose || opts.quantumSafe, // Include if explicitly set, verbose mode, or forced by the command
+		IncludeNarrative:   includeNarrative || verbose,                       // Include if explicitly set or verbose mode
 		IgnoreIDs:          ignoreIDs,
 		IgnoreCategories:   ignoreCats,
+		ConfigFile:         cfgRules,
+		// The default excludes are passed apart from --exclude, so that the
+		// directories they keep out are counted in the report and
+		// --include-skipped can walk them.
+		DefaultExcludes: scanner.DefaultExcludeGlobs,
+		IncludeSkipped:  includeSkipped,
+		IncludeReports:  includeReports,
 	}
 
+	// The file --output names holds an earlier report, if anything, and this
+	// run replaces it, so the scan does not read it.
+	cfg.ReportFile = outputFile
+
+	// The banner and streamed findings belong to the scan's text report, not
+	// to a view.
+	textReport := outputFormat == "text" && opts.view == nil
+
 	// Setup streaming output for text format (thread-safe for parallel scanning)
-	findingCount := 0
+	listedCount := 0
 	fileCount := 0
 	var outputMu sync.Mutex
-	if streamFindings && outputFormat == "text" {
+	if streamFindings && textReport {
 		cfg.OnFinding = func(f scanner.Finding) {
 			outputMu.Lock()
-			findingCount++
-			num := findingCount
-			// Clear the progress line before printing finding
-			clearProgressLine()
-			printStreamFinding(f, num, !noColor)
+			listedCount++
+			num := listedCount
+			// Print the first matches, then one line saying the rest are in
+			// the report. Listing every match put the summary below all of
+			// them, however many a large tree gave. The progress line is
+			// cleared before either is printed.
+			switch {
+			case num <= maxStreamedMatches:
+				clearProgressLine()
+				printStreamFinding(f, num, !noColor)
+			case num == maxStreamedMatches+1:
+				clearProgressLine()
+				printStreamCapNotice(!noColor)
+			}
 			outputMu.Unlock()
 		}
+	}
+
+	// The progress line rewrites itself in place, which only makes sense on
+	// a terminal. Piped output would otherwise collect a carriage return and
+	// an erase-line sequence per update.
+	progressShown = showProgress && textReport && isTerminal(os.Stdout)
+	if progressShown {
 		cfg.OnFileScanned = func(path string) {
 			outputMu.Lock()
 			fileCount++
 			count := fileCount
 			outputMu.Unlock()
-			// Show progress every 50 files (less frequent for parallel scanning)
-			// The progress line rewrites itself in place, which only makes
-			// sense on a terminal. Piped output would otherwise collect a
-			// carriage return and an erase-line sequence per update.
-			if count%50 == 0 && !noColor {
-				shortPath := path
-				if len(shortPath) > 50 {
-					shortPath = "..." + shortPath[len(shortPath)-47:]
-				}
-				outputMu.Lock()
-				fmt.Printf("\r\033[K  \033[2m%d files scanned | %s\033[0m", count, shortPath)
-				outputMu.Unlock()
+			// The first file shows that the scan has started; after that the
+			// count is refreshed every 50 files, since the workers scan in
+			// parallel and a line per file would be mostly rewriting.
+			if count != 1 && count%50 != 0 {
+				return
 			}
+			shortPath := path
+			if len(shortPath) > 50 {
+				shortPath = "..." + shortPath[len(shortPath)-47:]
+			}
+			line := fmt.Sprintf("  %d %s scanned | %s", count, plural(count, "file", "files"), shortPath)
+			if !noColor {
+				line = "\033[2m" + line + "\033[0m"
+			}
+			outputMu.Lock()
+			fmt.Print("\r\033[K" + line)
+			outputMu.Unlock()
 		}
 	}
 
-	// Resolve target path
+	// Resolve target path. shownPath is cfg.Target as the program prints it.
+	shownPath := shownTarget
 	if !isURL(target) {
 		absPath, err := filepath.Abs(target)
 		if err != nil {
-			return fmt.Errorf("invalid path: %w", err)
+			return nil, "", fmt.Errorf("invalid path: %w", err)
 		}
 		cfg.Target = absPath
+		if shownPath, err = filepath.Abs(shownTarget); err != nil {
+			return nil, "", fmt.Errorf("invalid path: %w", err)
+		}
 	}
 
 	// Print banner
-	if outputFormat == "text" && !noColor {
+	if textReport && !noColor {
 		printBanner()
 	}
 
 	// Print streaming header
-	if streamFindings && outputFormat == "text" {
+	if streamFindings && textReport {
 		printScanningHeader(!noColor)
 	}
 
 	// Run scanner
-	startTime := time.Now()
+	startTime := clock()
 	s := scanner.New(cfg)
 	results, err := s.Scan()
 	if err != nil {
-		return fmt.Errorf("scan failed: %w", err)
+		err = fmt.Errorf("scan failed: %w", err)
+		if shownPath != cfg.Target {
+			// A URL with a scheme the scanner does not clone, such as
+			// ssh://, is read as a local path, and the error for that path
+			// quotes it.
+			err = &shownError{err: err, message: strings.ReplaceAll(err.Error(), cfg.Target, shownPath)}
+		}
+		return nil, "", withHint(err, scanErrorHint(err))
 	}
-	duration := time.Since(startTime)
+	duration := clock().Sub(startTime)
 
-	// Print streaming footer with summary
-	if streamFindings && outputFormat == "text" {
-		// Clear any remaining progress line
-		clearProgressLine()
-		printScanningFooter(findingCount, fileCount, duration, !noColor)
-	}
+	// Matches are listed as they are found, before deduplication and before
+	// any baseline is applied, so the footer is printed once the report's own
+	// count is known.
+	uniqueCount := len(results.Findings)
 
 	// Apply baseline comparison if specified
 	if effectiveBaseline != "" {
 		baseline, err := loadBaseline(effectiveBaseline)
 		if err != nil {
-			return fmt.Errorf("failed to load baseline: %w", err)
+			// Name where the path came from: a config file the user may not
+			// know applies, or the flag.
+			check := "Check the --baseline path."
+			if baselineFromConfig {
+				check = "Check the baseline path in " + cfgPath + "."
+			}
+			return nil, "", withHint(fmt.Errorf("failed to load baseline: %w", err),
+				check+" To create a baseline: cryptoscan scan . --format json --output baseline.json")
 		}
-		results.Findings = filterNewFindings(results.Findings, baseline)
+		before := results.Findings
+		withheld := results.ConfigWithheld
+		var accepted []bool
+		results.Findings, accepted = applyBaseline(results.Findings, withheld, results.Metadata[scanner.MetadataScanRoot], baseline)
+		if results.Config != nil {
+			// A finding the config file removed that the baseline accepts
+			// would not be in the report without the file either.
+			var unbaselined []scanner.Finding
+			for i, f := range withheld {
+				if !accepted[i] {
+					unbaselined = append(unbaselined, f)
+				}
+			}
+			results.Config.Unbaselined = scanner.CountSeverities(unbaselined)
+		}
+		if baselineFromConfig && results.Config != nil {
+			removed := len(before) - len(results.Findings)
+			bySeverity := scanner.CountSeverities(before).Minus(scanner.CountSeverities(results.Findings))
+			results.Config.FindingsRemoved.Baseline = removed
+			results.Config.FindingsRemoved.BaselineBySeverity = bySeverity
+			results.Config.FindingsRemoved.Total += removed
+			results.Config.FindingsRemoved.BySeverity = results.Config.FindingsRemoved.BySeverity.Plus(bySeverity)
+		}
 		// Recalculate summary and migration score after filtering
 		results.Summary = calculateSummary(results.Findings)
-		results.MigrationScore = analyzer.CalculateMigrationScore(results.Findings)
+		results.MigrationScore = analyzer.CalculateMigrationScoreForRoot(results.Findings, results.ScanRoot)
+	}
+
+	// Clear any remaining progress line before the footer or the report.
+	clearProgressLine()
+
+	// Print streaming footer with summary
+	if streamFindings && textReport {
+		tally := streamTally{
+			listed:   listedCount,
+			hidden:   max(listedCount-maxStreamedMatches, 0),
+			unique:   uniqueCount,
+			reported: len(results.Findings),
+			files:    results.FilesScanned,
+			target:   shownTarget,
+		}
+		tally.trust, tally.firstTrust = trustTally(results.Findings)
+		printScanningFooter(tally, duration, !noColor)
 	}
 
 	// Create reporter
 	var rep reporter.Reporter
-	switch outputFormat {
-	case "json":
+	switch {
+	case opts.view != nil:
+		rep = opts.view(outputFormat)
+	case outputFormat == "json":
 		rep = reporter.NewJSONReporter(jsonPretty)
-	case "csv":
+	case outputFormat == "csv":
 		rep = reporter.NewCSVReporter()
-	case "sarif":
+	case outputFormat == "sarif":
 		rep = reporter.NewSARIFReporter()
-	case "cbom":
+	case outputFormat == "cbom":
 		rep = reporter.NewCBOMReporter()
-	default:
+	case outputFormat == "text":
 		textRep := reporter.NewTextReporter(!noColor)
 		textRep.SetGroupBy(groupBy)
 		rep = textRep
+	default:
+		// checkOptionValues accepts only formatNames, so this is reached only
+		// when a name is added to that list without a reporter here.
+		return nil, "", fmt.Errorf("no reporter for format %q", outputFormat)
 	}
 
 	// Add metadata
 	results.ScanDuration = duration
-	results.ScanTarget = target
+	results.ScanTarget = shownTarget
 	results.ScanTime = startTime
+	if results.Config != nil {
+		results.Config.Rerun = configRerun(cmd, opts)
+		// An inventory has no threshold, so it records no failOn.
+		if cfgFile != nil && cfgFile.FailOn != "" && !opts.inventory {
+			results.Config.FailOn = &scanner.ConfigFailOn{
+				Value:   cfgFile.FailOn,
+				Applied: opts.failOn == "" && failOnCap == "",
+				Cap:     failOnCap,
+			}
+		}
+	}
 
 	// Generate report
 	report, err := rep.Generate(results)
 	if err != nil {
-		return fmt.Errorf("failed to generate report: %w", err)
+		return nil, "", fmt.Errorf("failed to generate report: %w", err)
 	}
 
 	// Output
 	if outputFile != "" {
 		if err := os.WriteFile(outputFile, []byte(report), 0644); err != nil {
-			return fmt.Errorf("failed to write output: %w", err)
+			return nil, "", withHint(fmt.Errorf("failed to write output: %w", err),
+				"Check that the folder for --output exists and that you can write to it.")
 		}
 		if outputFormat == "text" {
 			fmt.Printf("\nReport written to: %s\n", outputFile)
@@ -371,20 +646,221 @@ func runScan(cmd *cobra.Command, args []string) error {
 		fmt.Println(report)
 	}
 
-	// Exit code control based on --fail-on flag
-	if effectiveFailOn != "" {
-		failSeverity := parseSeverity(effectiveFailOn)
-		if results.HasFindingsAtOrAbove(failSeverity) {
-			os.Exit(1)
-		}
-	} else {
-		// Default: exit non-zero only for critical findings
-		if results.HasCritical() {
-			os.Exit(1)
-		}
+	writeUnanalyzedNotice(os.Stderr, outputFormat, results.UnanalyzedFiles)
+	writeSkippedNotice(os.Stderr, outputFormat, results.SkippedFiles)
+	writeSkippedDependencyNotice(os.Stderr, outputFormat, results.SkippedDependencyDirs)
+	writeSkippedDirectoriesNotice(os.Stderr, outputFormat, results.Skipped)
+	if opts.gate {
+		writeConfigRemovedNotice(os.Stderr, results, opts.gateThreshold())
 	}
 
+	return results, effectiveFailOn, nil
+}
+
+// exitCode decides the code a command ends with once its report is written.
+// When gateFindings is false the report is an inventory, not a verdict, and
+// the code is 0 whatever was found. Otherwise the code is 1 when a finding is
+// at or above failOn; with failOn empty, only a CRITICAL finding fails.
+func exitCode(results *scanner.Results, failOn string, gateFindings bool) int {
+	if !gateFindings {
+		return 0
+	}
+	// With --fail-on set, the run also fails when any file could not be
+	// analyzed: that file is a coverage gap, and a gate that passes over it
+	// would be passing on a partial scan.
+	if failOn != "" {
+		// The threshold was checked before the scan ran, so an unknown name
+		// cannot reach this point.
+		threshold, _ := parseSeverity(failOn)
+		if results.HasFindingsAtOrAbove(threshold) || len(results.UnanalyzedFiles) > 0 {
+			return 1
+		}
+		return 0
+	}
+	if results.HasCritical() {
+		return 1
+	}
+	return 0
+}
+
+// gateExitCode decides the exit code of a run whose pass or fail the command
+// line asked for: scan with --fail-on, and gate. failOn is the threshold the
+// run settled on, and threshold the one its command line set (see
+// pipelineOptions.gateThreshold). It is exitCode, except that the run also
+// fails when configRemovedAtThreshold says that a config file the command
+// line did not name removed a finding at or above that threshold. A config
+// file passed with --config keeps the code exitCode gives.
+func gateExitCode(results *scanner.Results, failOn, threshold string) int {
+	if configRemovedAtThreshold(results, threshold) > 0 {
+		return 1
+	}
+	return exitCode(results, failOn, true)
+}
+
+// configRemovedAtThreshold returns how many findings at or above threshold a
+// config file that was found, rather than passed with --config, removed
+// through ignore.patterns, ignore.categories or minSeverity, with no baseline
+// accepting them, when no finding at or above threshold is left; otherwise
+// 0. Such a report shows what the file's rules let through, not that nothing
+// at the threshold was found: the file can sit in the scanned tree or in any
+// directory above it, where whoever set the threshold may not have looked.
+// Findings below the threshold, findings a baseline accepts, the files
+// ignore.files kept out of the scan, lines with an inline ignore comment,
+// findings the command line's own --ignore or --ignore-category removed, and
+// matches in the config file's own text (see Results.ConfigWithheld) are not
+// counted. When a finding at or above the threshold is left, the run fails
+// for that finding.
+func configRemovedAtThreshold(results *scanner.Results, threshold string) int {
+	c := results.Config
+	if c == nil || c.Source == scanner.ConfigSourceFlag {
+		return 0
+	}
+	// The threshold was checked before the scan ran.
+	sev, err := parseSeverity(threshold)
+	if err != nil || results.HasFindingsAtOrAbove(sev) {
+		return 0
+	}
+	return c.Unbaselined.AtOrAbove(sev)
+}
+
+// writeConfigRemovedNotice says why a gated run that configRemovedAtThreshold
+// fails exits 1, and how to keep the normal exit code or run without the
+// file. Every format gets it, since no report says what the exit code is.
+func writeConfigRemovedNotice(w io.Writer, results *scanner.Results, threshold string) {
+	n := configRemovedAtThreshold(results, threshold)
+	if n == 0 {
+		return
+	}
+	sev, _ := parseSeverity(threshold)
+	path := results.Config.Path
+	fmt.Fprintf(w, "cryptoscan: exit code 1: a config file found without --config removed %d %s at or above %s: %s. "+
+		"Pass --config %s to apply it and keep the normal exit code, or --no-config to use only command-line options.\n",
+		n, plural(n, "finding", "findings"), strings.ToLower(sev.String()), path, path)
+}
+
+// severityAbove reports whether severity value is above severity threshold.
+// Both were checked before the scan ran.
+func severityAbove(value, threshold string) bool {
+	v, err := parseSeverity(value)
+	if err != nil {
+		return false
+	}
+	t, err := parseSeverity(threshold)
+	if err != nil {
+		return false
+	}
+	return v > t
+}
+
+// unparsableConfigHint is the next step after a run with a threshold from the
+// command line stopped on a config file it found but could not parse.
+// --no-config is offered only by a command that has the flag.
+func unparsableConfigHint(cmd *cobra.Command) string {
+	hint := "With --fail-on, and with gate, a config file that does not parse stops the scan. Fix the file"
+	if cmd.Flags().Lookup("no-config") != nil {
+		return hint + ", or add --no-config to use only command-line options."
+	}
+	return hint + ", or pass --config with a file that parses."
+}
+
+// configRerun is the command the text report gives for running the scan again
+// without its config file. A gate run, and a scan with --fail-on, are read by
+// their exit code, which follows the threshold, so the command keeps the
+// command that ran and the --fail-on value given. Plain scan, cbom and pqc
+// keep "scan" with no threshold.
+func configRerun(cmd *cobra.Command, opts pipelineOptions) scanner.ConfigRerun {
+	rerun := scanner.ConfigRerun{Command: "scan", FailOn: opts.failOn}
+	if cmd.Name() == "gate" {
+		rerun.Command = "gate"
+	}
+	return rerun
+}
+
+// exitWith ends the process with code once a command has finished. Commands
+// return their code instead of exiting, so tests can check the decision.
+func exitWith(code int, err error) error {
+	if err != nil {
+		return err
+	}
+	if code != 0 {
+		os.Exit(code)
+	}
 	return nil
+}
+
+// writeUnanalyzedNotice names the files the scanner could not analyze. The
+// text report lists them itself. CSV and CBOM have no place for them, and a
+// JSON or SARIF report written to a file is not read on the console, so every
+// other format gets the list on w.
+func writeUnanalyzedNotice(w io.Writer, format string, files []scanner.UnanalyzedFile) {
+	if format == "text" || len(files) == 0 {
+		return
+	}
+	fmt.Fprintf(w, "cryptoscan: %d file(s) could not be analyzed, so findings for them may be incomplete:\n", len(files))
+	for _, u := range files {
+		location := u.File
+		if u.Line > 0 {
+			location = fmt.Sprintf("%s:%d", u.File, u.Line)
+		}
+		fmt.Fprintf(w, "  %s  %s\n", location, u.Reason)
+	}
+}
+
+// maxSkippedNamed is the number of skipped files writeSkippedNotice names.
+const maxSkippedNamed = 10
+
+// writeSkippedNotice names the files the scan left out as minified or
+// generated, as dependency manifests it has no reader for, or as reports
+// CryptoScan wrote, for the same formats and reasons as writeUnanalyzedNotice.
+// The exit code does not depend on them. When one of them was left out for
+// how it starts, the notice ends with the flag that scans it.
+func writeSkippedNotice(w io.Writer, format string, files []scanner.SkippedFile) {
+	if format == "text" || len(files) == 0 {
+		return
+	}
+	fmt.Fprintf(w, "cryptoscan: %d file(s) were not scanned, so cryptography in them is not in this report:\n", len(files))
+	for i, sk := range files {
+		if i == maxSkippedNamed {
+			fmt.Fprintf(w, "  and %d more, listed under skippedFiles in --format json\n", len(files)-maxSkippedNamed)
+			break
+		}
+		fmt.Fprintf(w, "  %s  %s\n", sk.File, sk.Reason)
+	}
+	if slices.ContainsFunc(files, scanner.SkippedFile.IsRecognizedReport) {
+		fmt.Fprintf(w, "cryptoscan: %s\n", reporter.IncludeReportsHint)
+	}
+}
+
+// writeSkippedDependencyNotice names the node_modules directories the scan
+// did not enter, for the same formats as writeUnanalyzedNotice. The text
+// report lists them itself.
+func writeSkippedDependencyNotice(w io.Writer, format string, dirs []string) {
+	if format == "text" || len(dirs) == 0 {
+		return
+	}
+	head := fmt.Sprintf("%d dependency directories were", len(dirs))
+	if len(dirs) == 1 {
+		head = "1 dependency directory was"
+	}
+	fmt.Fprintf(w, "cryptoscan: %s not scanned, so the packages installed there are not in this report:\n", head)
+	for i, d := range dirs {
+		if i == maxSkippedNamed {
+			fmt.Fprintf(w, "  and %d more, listed under skippedDependencyDirs in --format json\n", len(dirs)-maxSkippedNamed)
+			break
+		}
+		fmt.Fprintf(w, "  %s\n", d)
+	}
+}
+
+// writeSkippedDirectoriesNotice says how many files the directories the
+// default rules left out hold, for the same formats as writeUnanalyzedNotice.
+// The text report and the pqc text view say it themselves, and the JSON
+// report carries the counts as well, under skipped.
+func writeSkippedDirectoriesNotice(w io.Writer, format string, skipped scanner.SkippedDirectories) {
+	if format == "text" || skipped.Files == 0 {
+		return
+	}
+	fmt.Fprintf(w, "cryptoscan: %s %s\n", reporter.SkippedDirectoriesSummary(skipped), reporter.IncludeSkippedHint)
 }
 
 func printBanner() {
@@ -434,6 +910,48 @@ func isURL(s string) bool {
 	return strings.HasPrefix(s, "http://") || strings.HasPrefix(s, "https://") || strings.HasPrefix(s, "git@")
 }
 
+// scanErrorHint names the next step for a scan that could not run, or returns
+// "" when there is no specific step to suggest.
+func scanErrorHint(err error) string {
+	switch {
+	case errors.Is(err, scanner.ErrCloneFailed):
+		return "Check the URL. For a private repository, check that git clone works for it in this shell, or clone it yourself and scan the local folder."
+	case errors.Is(err, exec.ErrNotFound):
+		return "Install git, or clone the repository yourself and scan the local folder."
+	case errors.Is(err, fs.ErrNotExist):
+		return "Check the path, or pass a repository URL such as https://github.com/org/repo."
+	case errors.Is(err, fs.ErrPermission):
+		return "Check that you have permission to read the path."
+	}
+	return ""
+}
+
+// shownError is a scan error whose message quotes the target as the program
+// prints it. Unwrap returns the error underneath, so scanErrorHint chooses the
+// next step for it the same way.
+type shownError struct {
+	err     error
+	message string
+}
+
+func (e *shownError) Error() string { return e.message }
+func (e *shownError) Unwrap() error { return e.err }
+
+// autoConfigSource says where an auto-detected config file was found relative
+// to the scan target. The search walks up from the target, so a file in any
+// directory above it applies to the scan without being part of what is
+// scanned, and the report has to say so.
+func autoConfigSource(cfgPath, absStart string, targetIsURL bool) string {
+	switch {
+	case targetIsURL:
+		return scanner.ConfigSourceWorkingDirectory
+	case filepath.Dir(cfgPath) == absStart:
+		return scanner.ConfigSourceScanTarget
+	default:
+		return scanner.ConfigSourceParentDirectory
+	}
+}
+
 func printScanningHeader(useColor bool) {
 	const (
 		colorCyan  = "\033[36m"
@@ -451,21 +969,132 @@ func printScanningHeader(useColor bool) {
 	}
 }
 
-func printScanningFooter(findingCount, fileCount int, duration time.Duration, useColor bool) {
+// streamTally holds the counts the stream footer reports. The streamed list
+// shows every match as it is found, which is more than the report counts:
+// matches of the same category on the same line are merged into one finding,
+// and a baseline removes findings that were already known.
+type streamTally struct {
+	listed   int    // matches found while scanning
+	hidden   int    // matches found after the first maxStreamedMatches, not printed
+	unique   int    // findings left after deduplication
+	reported int    // findings the report counts as Total Findings
+	files    int    // files scanned
+	target   string // the scan target as given, named when no file was scanned
+
+	trust      int    // trust findings the report counts
+	firstTrust string // file and line of the first, which the report prints as Finding #1
+}
+
+// trustTally returns how many trust findings the report holds and the file
+// and line of the first of them, in the form its block's File line gives.
+func trustTally(findings []scanner.Finding) (int, string) {
+	n, first := 0, ""
+	for i := range findings {
+		if findings[i].IsTrust() {
+			if n == 0 {
+				first = fmt.Sprintf("%s:%d", findings[i].File, findings[i].Line)
+			}
+			n++
+		}
+	}
+	return n, first
+}
+
+func printScanningFooter(tally streamTally, duration time.Duration, useColor bool) {
 	const (
-		colorGreen = "\033[32m"
-		colorBold  = "\033[1m"
-		colorReset = "\033[0m"
-		colorDim   = "\033[2m"
+		colorGreen  = "\033[32m"
+		colorYellow = "\033[33m"
+		colorBold   = "\033[1m"
+		colorReset  = "\033[0m"
+		colorDim    = "\033[2m"
 	)
 
+	counts := fmt.Sprintf("%d %s in %d %s (%s)",
+		tally.reported, plural(tally.reported, "finding", "findings"),
+		tally.files, plural(tally.files, "file", "files"),
+		duration.Round(time.Millisecond))
+
 	fmt.Println()
-	if useColor {
-		fmt.Printf("%s%s  \u2713 Scan complete%s: %d findings in %d files (%s)\n\n",
-			colorGreen, colorBold, colorReset, findingCount, fileCount, duration.Round(time.Millisecond))
-	} else {
-		fmt.Printf("  Scan complete: %d findings in %d files (%s)\n\n", findingCount, fileCount, duration.Round(time.Millisecond))
+	switch {
+	case tally.files == 0:
+		// A scan that read no files checked nothing, so it gets no check mark
+		// and says so in the words the text report uses.
+		nothing := reporter.NothingScanned(tally.target)
+		if useColor {
+			nothing = colorYellow + nothing + colorReset
+		}
+		fmt.Printf("  Scan complete: %s\n  %s\n", counts, nothing)
+	case useColor:
+		fmt.Printf("%s%s  \u2713 Scan complete%s: %s\n", colorGreen, colorBold, colorReset, counts)
+	default:
+		fmt.Printf("  Scan complete: %s\n", counts)
 	}
+
+	// The text report prints trust findings first, below the summary, and
+	// the streamed list above can end before the first of them, so the line
+	// after the scan-complete line names them.
+	if tally.trust > 0 {
+		line := fmt.Sprintf("%d Trust finding, at %s", tally.trust, tally.firstTrust)
+		if tally.trust > 1 {
+			line = fmt.Sprintf("%d Trust findings, the first at %s", tally.trust, tally.firstTrust)
+		}
+		if useColor {
+			fmt.Printf("%s%s  %s%s\n", colorYellow, colorBold, line, colorReset)
+		} else {
+			fmt.Printf("  %s\n", line)
+		}
+	}
+
+	// The listed matches are numbered, so when their count differs from the
+	// report's, say where the difference went.
+	var notes []string
+	if tally.hidden > 0 {
+		notes = append(notes, fmt.Sprintf("The scan found %d matches; the list above shows the first %d.",
+			tally.listed, tally.listed-tally.hidden))
+	}
+	if tally.listed != tally.reported {
+		if tally.hidden == 0 {
+			notes = append(notes, fmt.Sprintf("The list above has %d %s.",
+				tally.listed, plural(tally.listed, "match", "matches")))
+		}
+		if merged := tally.listed - tally.unique; merged > 0 {
+			notes = append(notes, fmt.Sprintf("%d %s a match of the same kind on the same line and %s counted with it.",
+				merged, plural(merged, "repeats", "repeat"), plural(merged, "is", "are")))
+		}
+		if known := tally.unique - tally.reported; known > 0 {
+			notes = append(notes, fmt.Sprintf("%d %s already in the baseline and %s not counted.",
+				known, plural(known, "is", "are"), plural(known, "is", "are")))
+		}
+	}
+	for _, note := range notes {
+		if useColor {
+			fmt.Printf("%s  %s%s\n", colorDim, note, colorReset)
+		} else {
+			fmt.Printf("  %s\n", note)
+		}
+	}
+	fmt.Println()
+}
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return one
+	}
+	return many
+}
+
+// maxStreamedMatches is the number of matches the text report lists while
+// the scan runs. The report after the stream lists every finding.
+const maxStreamedMatches = 200
+
+// printStreamCapNotice prints the line that ends the streamed list once
+// maxStreamedMatches matches have been printed.
+func printStreamCapNotice(useColor bool) {
+	line := fmt.Sprintf("  Matches after the first %d are not listed while the scan runs; the report lists every finding.", maxStreamedMatches)
+	if useColor {
+		line = "\033[2m" + line + "\033[0m"
+	}
+	fmt.Println(line)
 }
 
 // printStreamFinding prints a compact finding line during scanning
@@ -539,84 +1168,81 @@ func truncate(s string, max int) string {
 	return s[:max-3] + "..."
 }
 
-func parseSeverity(s string) scanner.Severity {
+// parseSeverity maps a severity name to its level, ignoring case. An empty
+// string means the option was not set and maps to info. Any other name is an
+// error rather than a silent info, which would make --fail-on fail on every
+// finding and --min-severity report all of them.
+func parseSeverity(s string) (scanner.Severity, error) {
 	switch strings.ToLower(s) {
 	case "critical":
-		return scanner.SeverityCritical
+		return scanner.SeverityCritical, nil
 	case "high":
-		return scanner.SeverityHigh
+		return scanner.SeverityHigh, nil
 	case "medium":
-		return scanner.SeverityMedium
+		return scanner.SeverityMedium, nil
 	case "low":
-		return scanner.SeverityLow
+		return scanner.SeverityLow, nil
+	case "info", "":
+		return scanner.SeverityInfo, nil
 	default:
-		return scanner.SeverityInfo
+		return scanner.SeverityInfo, fmt.Errorf("unknown severity %q (valid: %s)", s, strings.Join(severityNames, ", "))
 	}
 }
 
-// baselineResults is used for loading baseline JSON files
-type baselineResults struct {
-	Findings []scanner.Finding `json:"findings"`
+// checkOptionValues checks --format, --min-severity, --fail-on and
+// --group-by, then the format, minSeverity and failOn settings of the config
+// file at cfgPath, and returns an error for the first value that is not one of
+// the accepted names. It also rejects a negative --max-depth or --context.
+func checkOptionValues(cfgFile *config.Config, cfgPath string) error {
+	if maxDepth < 0 {
+		return fmt.Errorf("--max-depth must be 0 (unlimited) or a positive number, not %d", maxDepth)
+	}
+	if contextLines < 0 {
+		return fmt.Errorf("--context must be 0 or a positive number, not %d", contextLines)
+	}
+
+	type option struct {
+		name, value, source string
+		valid               []string
+		emptyIsUnset        bool
+	}
+	// --format defaults to text, so an empty value was typed on purpose. For
+	// the other options an empty value means the option was not set.
+	options := []option{
+		{"--format", outputFormat, "", formatNames, false},
+		{"--min-severity", minSeverity, "", severityNames, true},
+		{"--fail-on", failOn, "", severityNames, true},
+		{"--group-by", groupBy, "", groupByNames, true},
+	}
+	if cfgFile != nil {
+		// Named by their keys in the config file.
+		options = append(options,
+			option{"format", cfgFile.Format, cfgPath, formatNames, true},
+			option{"minSeverity", cfgFile.MinSeverity, cfgPath, severityNames, true},
+			option{"failOn", cfgFile.FailOn, cfgPath, severityNames, true},
+		)
+	}
+
+	for _, o := range options {
+		if (o.value == "" && o.emptyIsUnset) || containsFold(o.valid, o.value) {
+			continue
+		}
+		where := ""
+		if o.source != "" {
+			where = " in " + o.source
+		}
+		return fmt.Errorf("unknown %s %q%s (valid: %s)", o.name, o.value, where, strings.Join(o.valid, ", "))
+	}
+	return nil
 }
 
-// loadBaseline loads a baseline JSON file containing previous scan results
-func loadBaseline(path string) ([]scanner.Finding, error) {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-
-	var results baselineResults
-	if err := json.Unmarshal(data, &results); err != nil {
-		return nil, err
-	}
-
-	return results.Findings, nil
-}
-
-// filterNewFindings removes findings that already exist in the baseline
-// Comparison is based on file + line + pattern ID prefix
-func filterNewFindings(findings []scanner.Finding, baseline []scanner.Finding) []scanner.Finding {
-	baselineSet := make(map[string]bool)
-	for _, f := range baseline {
-		// Key: file + line + patternID prefix (ignoring column for minor shifts)
-		key := fmt.Sprintf("%s:%d:%s", f.File, f.Line, extractPatternPrefix(f.ID))
-		baselineSet[key] = true
-	}
-
-	var newFindings []scanner.Finding
-	for _, f := range findings {
-		key := fmt.Sprintf("%s:%d:%s", f.File, f.Line, extractPatternPrefix(f.ID))
-		if !baselineSet[key] {
-			newFindings = append(newFindings, f)
+func containsFold(list []string, s string) bool {
+	for _, v := range list {
+		if strings.EqualFold(v, s) {
+			return true
 		}
 	}
-	return newFindings
-}
-
-// extractPatternPrefix extracts the pattern family prefix from a finding ID
-// e.g., "RSA-001-a1b2c3d4" -> "RSA-001", "CERT-SELFSIGNED-001" -> "CERT-SELFSIGNED-001"
-func extractPatternPrefix(id string) string {
-	// If ID contains a hash suffix (pattern-NNN-HASH), remove it
-	parts := strings.Split(id, "-")
-	if len(parts) >= 3 {
-		// Check if last part looks like a hash (lowercase hex)
-		last := parts[len(parts)-1]
-		if len(last) >= 6 && isHexString(last) {
-			return strings.Join(parts[:len(parts)-1], "-")
-		}
-	}
-	return id
-}
-
-// isHexString checks if a string contains only hexadecimal characters
-func isHexString(s string) bool {
-	for _, c := range s {
-		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
-			return false
-		}
-	}
-	return len(s) > 0
+	return false
 }
 
 // calculateSummary recalculates the summary after filtering findings
@@ -657,19 +1283,26 @@ func calculateSummary(findings []scanner.Finding) scanner.Summary {
 	return summary
 }
 
-// clearProgressLine erases the in-place progress line. It is a no-op when
-// colour is off, since a redirected stream has no cursor to move.
+// clearProgressLine erases the in-place progress line. It prints nothing
+// when no progress line is shown, since a redirected stream has no cursor to
+// move.
 func clearProgressLine() {
-	if noColor {
+	if !progressShown {
 		return
 	}
 	fmt.Print("\r\033[K")
 }
 
+// clock is where the scan reads the time it reports as its start and the
+// duration it reports. It is a variable so that a test can set the date and
+// show that nothing else in the report depends on it.
+var clock = time.Now
+
 // isTerminal reports whether f is attached to a terminal. A redirected or
 // piped stream is a character device only when it is a terminal, so this
-// distinguishes interactive output from output being captured.
-func isTerminal(f *os.File) bool {
+// distinguishes interactive output from output being captured. It is a
+// variable so that a test can stand in for a terminal.
+var isTerminal = func(f *os.File) bool {
 	info, err := f.Stat()
 	if err != nil {
 		return false

@@ -4,8 +4,10 @@
 package scanner
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -112,6 +114,211 @@ func init() {
 	for _, f := range results.Findings {
 		if strings.Contains(f.File, "/vendor/") {
 			t.Errorf("Found file in excluded vendor directory: %s", f.File)
+		}
+	}
+}
+
+// writeRSATree creates each relative path under a new temporary directory with
+// one RSA key generation line, so every file yields a finding unless an
+// exclude pattern removes it.
+func writeRSATree(t *testing.T, rels ...string) string {
+	t.Helper()
+	root := t.TempDir()
+	for _, rel := range rels {
+		content := "key = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"
+		if strings.HasSuffix(rel, ".go") {
+			content = "package src\n\nvar key, _ = rsa.GenerateKey(rand.Reader, 2048)\n"
+		}
+		path := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return root
+}
+
+// filesWithFindings scans root with the given exclude patterns and returns the
+// set of slash-separated paths, relative to root, that produced findings.
+func filesWithFindings(t *testing.T, root string, excludes []string) map[string]bool {
+	t.Helper()
+	results, err := New(Config{
+		Target:       root,
+		ExcludeGlobs: excludes,
+		MinSeverity:  SeverityInfo,
+	}).Scan()
+	if err != nil {
+		t.Fatalf("Scan failed: %v", err)
+	}
+	found := make(map[string]bool)
+	for _, f := range results.Findings {
+		rel, err := filepath.Rel(root, f.File)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found[filepath.ToSlash(rel)] = true
+	}
+	return found
+}
+
+func TestScanExcludeDirectoryGlobs(t *testing.T) {
+	files := []string{"vendor/a.py", "test/b.py", "src/c_test.go", "src/d.py"}
+	root := writeRSATree(t, files...)
+
+	// Every file must yield a finding on its own, or the exclusion checks
+	// below would pass without excluding anything.
+	all := filesWithFindings(t, root, nil)
+	for _, rel := range files {
+		if !all[rel] {
+			t.Fatalf("%s yields no finding without excludes; the fixture does not exercise the exclude patterns", rel)
+		}
+	}
+
+	found := filesWithFindings(t, root, []string{"vendor/*", "test/*", "*_test.go"})
+	want := map[string]bool{"src/d.py": true}
+	for rel := range found {
+		if !want[rel] {
+			t.Errorf("%s has findings although --exclude \"vendor/*,test/*,*_test.go\" should exclude it", rel)
+		}
+	}
+	if !found["src/d.py"] {
+		t.Error("src/d.py has no findings although no exclude pattern names it")
+	}
+}
+
+func TestScanDefaultExcludesSkipDependencyAndBuildDirs(t *testing.T) {
+	skipped := []string{"vendor/a.py", "venv/e.py", ".venv/f.py", "target/g.py", "services/api/vendor/h.py"}
+	kept := []string{"test/b.py", "src/d.py"}
+	root := writeRSATree(t, append(skipped, kept...)...)
+
+	all := filesWithFindings(t, root, nil)
+	for _, rel := range skipped {
+		if !all[rel] {
+			t.Fatalf("%s yields no finding without excludes; the fixture does not exercise the default excludes", rel)
+		}
+	}
+
+	found := filesWithFindings(t, root, DefaultExcludeGlobs)
+	for _, rel := range skipped {
+		if found[rel] {
+			t.Errorf("%s has findings although the default excludes skip its directory", rel)
+		}
+	}
+	for _, rel := range kept {
+		if !found[rel] {
+			t.Errorf("%s has no findings; the default excludes must not skip it", rel)
+		}
+	}
+}
+
+// rsaKeysSource is the keys.py that scanProjectUnder writes: an import and a
+// key generation, which yield findings wherever the file is read.
+const rsaKeysSource = "from cryptography.hazmat.primitives.asymmetric import rsa\n" +
+	"key = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"
+
+// scanProjectUnder writes rsaKeysSource to <base>/<parent>/project/src/keys.py
+// and scans <base>/<parent>/project. Besides the results it returns one line
+// per finding, sorted: the path from the scan root, line, column, ID,
+// severity, confidence and file type.
+func scanProjectUnder(t *testing.T, base, parent string) (*Results, []string) {
+	t.Helper()
+	root := filepath.Join(base, parent, "project")
+	path := filepath.Join(root, "src", "keys.py")
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(rsaKeysSource), 0644); err != nil {
+		t.Fatal(err)
+	}
+	results, err := New(Config{Target: root, MinSeverity: SeverityInfo}).Scan()
+	if err != nil {
+		t.Fatalf("Scan(%s) failed: %v", root, err)
+	}
+	var findings []string
+	for _, f := range results.Findings {
+		rel, err := filepath.Rel(root, f.File)
+		if err != nil {
+			t.Fatal(err)
+		}
+		findings = append(findings, fmt.Sprintf("%s:%d:%d %s %s %s %s",
+			filepath.ToSlash(rel), f.Line, f.Column, f.ID, f.Severity, f.Confidence, f.FileType))
+	}
+	slices.Sort(findings)
+	return results, findings
+}
+
+// TestScanParentDirectoryNameDoesNotChangeTheReport scans the same project
+// from under parent directories named like the documentation and build output
+// directories a scan leaves out. A directory above the scan root is not part
+// of what was asked to be scanned, so each scan must read keys.py, which sits
+// in a subdirectory of the root, and report exactly what the scan under an
+// ordinary parent reports.
+func TestScanParentDirectoryNameDoesNotChangeTheReport(t *testing.T) {
+	base := t.TempDir()
+	control, want := scanProjectUnder(t, base, "plain")
+	if control.FilesScanned != 1 || len(want) == 0 {
+		t.Fatalf("plain: filesScanned=%d findings=%d, want 1 file with findings; the fixture does not exercise the parent names",
+			control.FilesScanned, len(want))
+	}
+	for _, parent := range []string{"docs", "build", "dist", "wiki", "bin", "out", "coverage", "my-docs"} {
+		t.Run(parent, func(t *testing.T) {
+			results, got := scanProjectUnder(t, base, parent)
+			if results.FilesScanned != 1 || len(got) != len(want) {
+				t.Fatalf("filesScanned=%d findings=%d, want 1 and %d as under plain",
+					results.FilesScanned, len(got), len(want))
+			}
+			if !slices.Equal(got, want) {
+				t.Errorf("findings differ from the scan under plain:\n got %q\nwant %q", got, want)
+			}
+		})
+	}
+}
+
+func TestMatchesExclude(t *testing.T) {
+	tests := []struct {
+		pattern string
+		rel     string
+		isDir   bool
+		want    bool
+	}{
+		// No "/": a file or directory name at any depth.
+		{"*_test.go", "src/c_test.go", false, true},
+		{"*_test.go", "src/c.go", false, false},
+		{"vendor", "vendor", true, true},
+		{"vendor", "a/b/vendor", true, true},
+		{"vendor", "vendor/x.py", false, true},
+		{"vendor", "vendors", true, false},
+
+		// Ending in "/*", "/**" or "/": the directory and everything in it.
+		{"vendor/*", "vendor", true, true},
+		{"vendor/*", "vendor/a.py", false, true},
+		{"vendor/*", "services/api/vendor", true, true},
+		{"vendor/**", "vendor/deep/a.py", false, true},
+		{"vendor/", "vendor", true, true},
+		{"./vendor/*", "vendor", true, true},
+		{"build/*", "build", false, false}, // a build script, not a directory
+		{"build/*", "build.go", false, false},
+		{"src/generated/*", "src/generated", true, true},
+		{"src/generated/*", "src/generated/x.go", false, true},
+		{"src/generated/*", "lib/src/generated/x.go", false, false},
+
+		// Any other "/": the path from the scan root, and directories it names.
+		{"src/*.pb.go", "src/a.pb.go", false, true},
+		{"src/*.pb.go", "src/sub/a.pb.go", false, false},
+		{"src/generated", "src/generated", true, true},
+		{"src/generated", "src/generated/x.go", false, true},
+		{"src/generated", "lib/src/generated", true, false},
+
+		// The scan root and empty patterns exclude nothing.
+		{"*", ".", true, false},
+		{"", "a.py", false, false},
+		{"/*", "a.py", false, false},
+	}
+	for _, tt := range tests {
+		if got := matchesExclude(tt.pattern, tt.rel, tt.isDir); got != tt.want {
+			t.Errorf("matchesExclude(%q, %q, isDir=%v) = %v, want %v", tt.pattern, tt.rel, tt.isDir, got, tt.want)
 		}
 	}
 }
@@ -519,64 +726,105 @@ func init() {}
 	}
 }
 
+// TestScanMaxDepth scans a tree with a file at each of three depths under
+// every depth limit and checks which files were reached: root.go sits in the
+// target, a/one.go one directory down and a/b/two.go two down.
 func TestScanMaxDepth(t *testing.T) {
-	tmpDir, err := os.MkdirTemp("", "cryptoscan-test")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer os.RemoveAll(tmpDir)
-
-	// Create file at root level
-	rootFile := filepath.Join(tmpDir, "root.go")
-	rootContent := `package main
-import "crypto/rsa"
-func gen() { rsa.GenerateKey(nil, 2048) }
-`
-	if err := os.WriteFile(rootFile, []byte(rootContent), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	// Create nested directory structure
-	deepDir := filepath.Join(tmpDir, "a", "b", "c", "d")
-	if err := os.MkdirAll(deepDir, 0755); err != nil {
-		t.Fatal(err)
-	}
-
-	// Create file in deep directory
-	deepFile := filepath.Join(deepDir, "deep.go")
-	deepContent := `package main
-import "crypto/rsa"
-func gen() { rsa.GenerateKey(nil, 2048) }
-`
-	if err := os.WriteFile(deepFile, []byte(deepContent), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	// Scan with max depth 1 (should only find root.go)
-	cfg := Config{
-		Target:      tmpDir,
-		MinSeverity: SeverityInfo,
-		MaxDepth:    1,
-	}
-	s := New(cfg)
-	results, err := s.Scan()
-	if err != nil {
-		t.Fatalf("Scan failed: %v", err)
-	}
-
-	// Should find root file
-	foundRoot := false
-	for _, f := range results.Findings {
-		if strings.Contains(f.File, "root.go") {
-			foundRoot = true
+	dir := t.TempDir()
+	code := "package main\n\nimport \"crypto/rsa\"\n\nfunc gen() { rsa.GenerateKey(nil, 2048) }\n"
+	for _, rel := range []string{"root.go", "a/one.go", "a/b/two.go"} {
+		path := filepath.Join(dir, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(code), 0o644); err != nil {
+			t.Fatal(err)
 		}
 	}
-	if !foundRoot && len(results.Findings) == 0 {
-		t.Log("No findings at root level (may depend on pattern matching)")
+
+	tests := []struct {
+		maxDepth int
+		want     []string
+	}{
+		{0, []string{"a/b/two.go", "a/one.go", "root.go"}},
+		{1, []string{"root.go"}},
+		{2, []string{"a/one.go", "root.go"}},
+		{3, []string{"a/b/two.go", "a/one.go", "root.go"}},
+	}
+	for _, tt := range tests {
+		results, err := New(Config{Target: dir, MinSeverity: SeverityInfo, MaxDepth: tt.maxDepth}).Scan()
+		if err != nil {
+			t.Fatalf("MaxDepth %d: Scan failed: %v", tt.maxDepth, err)
+		}
+		seen := map[string]bool{}
+		for _, f := range results.Findings {
+			rel, err := filepath.Rel(dir, f.File)
+			if err != nil {
+				t.Fatal(err)
+			}
+			seen[filepath.ToSlash(rel)] = true
+		}
+		got := make([]string, 0, len(seen))
+		for file := range seen {
+			got = append(got, file)
+		}
+		slices.Sort(got)
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("MaxDepth %d: findings in %v, want %v", tt.maxDepth, got, tt.want)
+		}
+		if results.FilesScanned != len(tt.want) {
+			t.Errorf("MaxDepth %d: FilesScanned = %d, want %d", tt.maxDepth, results.FilesScanned, len(tt.want))
+		}
+	}
+}
+
+// TestScanContextLines checks how many source lines a finding keeps around
+// its match for each context width, on a file whose only match is line 6 of
+// 10.
+func TestScanContextLines(t *testing.T) {
+	dir := t.TempDir()
+	code := "package main\n" +
+		"// line 2\n" +
+		"// line 3\n" +
+		"// line 4\n" +
+		"// line 5\n" +
+		"var _ = rsa.GenerateKey(nil, 2048)\n" +
+		"// line 7\n" +
+		"// line 8\n" +
+		"// line 9\n" +
+		"// line 10\n"
+	if err := os.WriteFile(filepath.Join(dir, "key.go"), []byte(code), 0o644); err != nil {
+		t.Fatal(err)
 	}
 
-	// Verify max depth config was applied
-	if cfg.MaxDepth != 1 {
-		t.Error("MaxDepth config should be 1")
+	tests := []struct {
+		contextLines, wantStart, wantEnd int
+	}{
+		{0, 6, 6},
+		{1, 5, 7},
+		{3, 3, 9},
+		{10, 1, 10},
+	}
+	for _, tt := range tests {
+		results, err := New(Config{Target: dir, MinSeverity: SeverityInfo, ContextLines: tt.contextLines}).Scan()
+		if err != nil {
+			t.Fatalf("ContextLines %d: Scan failed: %v", tt.contextLines, err)
+		}
+		if len(results.Findings) != 1 {
+			t.Fatalf("ContextLines %d: %d findings, want 1", tt.contextLines, len(results.Findings))
+		}
+		ctx := results.Findings[0].SourceContext
+		if ctx == nil {
+			t.Fatalf("ContextLines %d: the finding has no SourceContext", tt.contextLines)
+		}
+		if ctx.StartLine != tt.wantStart || ctx.EndLine != tt.wantEnd || len(ctx.Lines) != tt.wantEnd-tt.wantStart+1 {
+			t.Errorf("ContextLines %d: lines %d-%d with %d entries, want %d-%d",
+				tt.contextLines, ctx.StartLine, ctx.EndLine, len(ctx.Lines), tt.wantStart, tt.wantEnd)
+		}
+		for _, line := range ctx.Lines {
+			if line.IsMatch != (line.Number == 6) {
+				t.Errorf("ContextLines %d: line %d IsMatch = %v", tt.contextLines, line.Number, line.IsMatch)
+			}
+		}
 	}
 }

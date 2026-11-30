@@ -5,11 +5,16 @@ package scanner
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io/fs"
+	"net/netip"
+	"net/url"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"sort"
 	"strings"
@@ -52,12 +57,12 @@ type Config struct {
 	Target             string
 	IncludeGlobs       []string
 	ExcludeGlobs       []string
-	MaxDepth           int
+	MaxDepth           int // Directory depth limit: 1 scans only the files directly in the target, 2 adds the files in its subdirectories, and so on; 0 means no limit
 	ShowProgress       bool
-	ScanGitHistory     bool
 	ScanDependencies   bool
 	MinSeverity        Severity
 	MinConfidence      Confidence
+	ContextLines       int               // Source lines kept before and after each matched line in a finding's SourceContext; 0 keeps the matched line alone
 	IncludeDocs        bool              // Whether to include documentation files
 	IncludeImports     bool              // Whether to include library import findings (low-value, default false)
 	IncludeQuantumSafe bool              // Whether to include quantum-safe findings like SHA-256, AES-256 (default false)
@@ -69,6 +74,242 @@ type Config struct {
 	IgnoreIDs        []string // Pattern IDs to ignore (e.g., "RSA-001", "CERT-SELFSIGNED-001")
 	IgnoreCategories []string // Categories to ignore (e.g., "Certificate", "Library Import")
 	IgnoreFiles      []string // File patterns to ignore (e.g., "vendor/*", "test/*")
+
+	// ConfigFile carries the rules read from a .cryptoscan.yaml file. They are
+	// kept apart from the command-line rules above and checked after them, so
+	// that what each setting removes can be counted and reported. Checking
+	// them separately does not change which findings are reported.
+	ConfigFile *ConfigFileRules
+
+	// ReportFile is the file the scan's report is written to, if any. A file
+	// already at that path, which the scan would otherwise read, is left out
+	// and listed as skipped, whatever it holds, since the report replaces it.
+	ReportFile string
+
+	// DefaultExcludes are exclude patterns applied as default rules rather
+	// than as the user's own; the scan command passes DefaultExcludeGlobs.
+	// They are matched like ExcludeGlobs, after them. A directory one of them
+	// keeps out of the scan is counted in Results.Skipped.
+	DefaultExcludes []string
+
+	// IncludeSkipped walks the directories the default rules leave out: those
+	// the built-in directory rules name and those a DefaultExcludes pattern
+	// matches. DefaultExcludes patterns still apply to files, except the ones
+	// that name a directory and everything in it, such as "vendor/*". The
+	// .git directory of a URL scan's clone is not walked: the clone made it,
+	// and it is not part of the repository.
+	IncludeSkipped bool
+
+	// IncludeReports reads as source the files that start like a report
+	// CryptoScan wrote, which are otherwise left out and listed in
+	// Results.SkippedFiles. A source file whose first line is the stream
+	// header is one of them. The file ReportFile names is still left out.
+	IncludeReports bool
+}
+
+// Where a configuration file was found, as recorded in ConfigReport.Source.
+const (
+	ConfigSourceFlag             = "flag"             // passed with --config
+	ConfigSourceScanTarget       = "scanTarget"       // found in the scanned directory
+	ConfigSourceParentDirectory  = "parentDirectory"  // found in a directory above the scan target
+	ConfigSourceWorkingDirectory = "workingDirectory" // found from the working directory, for a repository URL target
+)
+
+// ConfigFileRules are the suppression settings read from a configuration
+// file, with the path and source that the report names.
+type ConfigFileRules struct {
+	Path             string
+	Source           string
+	IgnoreIDs        []string
+	IgnoreCategories []string
+	IgnoreFiles      []string
+	MinSeverity      Severity // applied only when HasMinSeverity is true
+	HasMinSeverity   bool
+}
+
+// ConfigReport records the configuration file a scan applied and what each of
+// its suppression settings removed. A configuration file in the scanned tree,
+// or in any directory above it, can remove every finding, and without this
+// record a report cannot tell "nothing was found" from "everything found was
+// removed by a file the reader never saw".
+type ConfigReport struct {
+	Path            string                `json:"path"`
+	Source          string                `json:"source"`
+	FindingsRemoved ConfigFindingsRemoved `json:"findingsRemoved"`
+	PathsSkipped    ConfigPathsSkipped    `json:"pathsSkipped"`
+	// FailOn is the file's failOn setting, or nil when the file sets none or
+	// the command reports an inventory. The command that ran sets it.
+	FailOn *ConfigFailOn `json:"failOn,omitempty"`
+
+	// Rerun is the command that repeats the scan without the file, which the
+	// text report gives. The command that ran sets it; it is not part of the
+	// JSON report.
+	Rerun ConfigRerun `json:"-"`
+
+	// Unbaselined counts by severity the findings in Results.ConfigWithheld
+	// that no baseline accepts: the findings the file alone kept out of the
+	// report. The scanner counts all of them; a command that applies a
+	// baseline lowers the counts. It is not part of the JSON report.
+	Unbaselined ConfigSeverityCounts `json:"-"`
+}
+
+// ConfigFailOn is the failOn setting of a config file. Applied says whether
+// it set the run's threshold: --fail-on on the command line takes precedence
+// over it, and in a gate run a file found without --config may lower the
+// threshold but not raise it. Cap is the threshold such a file could not
+// raise, set only when that is why Value was not applied; it is not part of
+// the JSON report.
+type ConfigFailOn struct {
+	Value   string `json:"value"`
+	Applied bool   `json:"applied"`
+	Cap     string `json:"-"`
+}
+
+// ConfigSeverityCounts counts findings by severity.
+type ConfigSeverityCounts struct {
+	Info     int `json:"info"`
+	Low      int `json:"low"`
+	Medium   int `json:"medium"`
+	High     int `json:"high"`
+	Critical int `json:"critical"`
+}
+
+// CountSeverities counts findings by severity.
+func CountSeverities(findings []Finding) ConfigSeverityCounts {
+	var c ConfigSeverityCounts
+	for _, f := range findings {
+		c.Add(f.Severity)
+	}
+	return c
+}
+
+// Add counts one finding of severity s.
+func (c *ConfigSeverityCounts) Add(s Severity) {
+	switch s {
+	case SeverityCritical:
+		c.Critical++
+	case SeverityHigh:
+		c.High++
+	case SeverityMedium:
+		c.Medium++
+	case SeverityLow:
+		c.Low++
+	default:
+		c.Info++
+	}
+}
+
+// Of returns the count for severity s.
+func (c ConfigSeverityCounts) Of(s Severity) int {
+	switch s {
+	case SeverityCritical:
+		return c.Critical
+	case SeverityHigh:
+		return c.High
+	case SeverityMedium:
+		return c.Medium
+	case SeverityLow:
+		return c.Low
+	default:
+		return c.Info
+	}
+}
+
+// AtOrAbove returns how many of the counted findings are at severity s or
+// higher.
+func (c ConfigSeverityCounts) AtOrAbove(s Severity) int {
+	n := 0
+	for _, sev := range []Severity{SeverityInfo, SeverityLow, SeverityMedium, SeverityHigh, SeverityCritical} {
+		if sev >= s {
+			n += c.Of(sev)
+		}
+	}
+	return n
+}
+
+// Plus returns the sum of c and o, severity by severity.
+func (c ConfigSeverityCounts) Plus(o ConfigSeverityCounts) ConfigSeverityCounts {
+	return ConfigSeverityCounts{
+		Info:     c.Info + o.Info,
+		Low:      c.Low + o.Low,
+		Medium:   c.Medium + o.Medium,
+		High:     c.High + o.High,
+		Critical: c.Critical + o.Critical,
+	}
+}
+
+// Minus returns c less o, severity by severity.
+func (c ConfigSeverityCounts) Minus(o ConfigSeverityCounts) ConfigSeverityCounts {
+	return ConfigSeverityCounts{
+		Info:     c.Info - o.Info,
+		Low:      c.Low - o.Low,
+		Medium:   c.Medium - o.Medium,
+		High:     c.High - o.High,
+		Critical: c.Critical - o.Critical,
+	}
+}
+
+// ConfigRerun names the command that ran and the --fail-on value its command
+// line gave, so that the command a report gives for running without the
+// config file decides its exit code as the run did. The zero value is scan
+// without --fail-on.
+type ConfigRerun struct {
+	Command string
+	FailOn  string
+}
+
+// ConfigFindingsRemoved counts the findings each setting removed from the
+// report. A finding matched by more than one setting is counted once, against
+// the first of ignore.patterns, ignore.categories, minSeverity and baseline
+// that matched it.
+type ConfigFindingsRemoved struct {
+	IgnorePatterns   int `json:"ignorePatterns"`
+	IgnoreCategories int `json:"ignoreCategories"`
+	MinSeverity      int `json:"minSeverity"`
+	Baseline         int `json:"baseline"`
+	Total            int `json:"total"`
+	// BySeverity counts the findings in Total by severity.
+	BySeverity ConfigSeverityCounts `json:"bySeverity"`
+
+	// The severities of each setting's findings, which the text and SARIF
+	// reports list. The JSON report carries only their sum, BySeverity.
+	IgnorePatternsBySeverity   ConfigSeverityCounts `json:"-"`
+	IgnoreCategoriesBySeverity ConfigSeverityCounts `json:"-"`
+	MinSeverityBySeverity      ConfigSeverityCounts `json:"-"`
+	BaselineBySeverity         ConfigSeverityCounts `json:"-"`
+}
+
+// ConfigPathsSkipped counts what ignore.files kept out of the scan. Skipped
+// files are not read, so the findings they would have produced are unknown.
+type ConfigPathsSkipped struct {
+	Files       int `json:"files"`
+	Directories int `json:"directories"`
+}
+
+// Any reports whether the configuration file removed or skipped anything.
+func (c *ConfigReport) Any() bool {
+	return c != nil && (c.FindingsRemoved.Total > 0 || c.PathsSkipped.Files > 0 || c.PathsSkipped.Directories > 0)
+}
+
+// Indexes into Scanner.configWithheld, in the order the rules are checked.
+const (
+	configRulePatterns = iota
+	configRuleCategories
+	configRuleMinSeverity
+	configRuleCount
+)
+
+// DefaultExcludeGlobs are the exclude patterns the scan command applies to
+// every scan as Config.DefaultExcludes: version control metadata, dependency
+// and virtual environment trees, build output, and generated or minified
+// files.
+var DefaultExcludeGlobs = []string{
+	".git/*", ".svn/*", ".hg/*",
+	"node_modules/*", "vendor/*", "venv/*", ".venv/*",
+	"__pycache__/*", "*.pyc",
+	"dist/*", "build/*", "target/*",
+	"*.min.js", "*.min.css",
+	"*.lock", "package-lock.json", "yarn.lock",
 }
 
 // ToolInfo identifies the scanner build that produced a set of results.
@@ -96,7 +337,134 @@ type Results struct {
 	BytesScanned   int64                 `json:"bytesScanned"`
 	LanguageStats  map[string]int        `json:"languageStats"`
 	Metadata       map[string]string     `json:"metadata,omitempty"`
+	Config         *ConfigReport         `json:"config,omitempty"`
+	// ConfigWithheld holds the findings the config file's ignore.patterns,
+	// ignore.categories and minSeverity removed from the scanned code, one
+	// per location as the report would have listed them, so that the command
+	// that ran can check them against a baseline. A match in the config file
+	// itself is the file's own text, not a finding it kept out of the code,
+	// and is not held here. It is not part of the JSON report.
+	ConfigWithheld []Finding `json:"-"`
+
+	// UnanalyzedFiles lists files whose analysis stopped on an internal
+	// error, and dependency manifests that could not be decoded. The rest of
+	// the scan still runs, but findings for these files may be incomplete, so
+	// the gap is reported rather than hidden.
+	UnanalyzedFiles []UnanalyzedFile `json:"unanalyzedFiles"`
+
+	// SkippedFiles lists files left out of the scan because they look
+	// minified or generated, because they are dependency manifests the
+	// scanner has no reader for, or because they are reports CryptoScan
+	// wrote. Cryptography in them is not in the report, so they are named
+	// rather than dropped without a word.
+	SkippedFiles []SkippedFile `json:"skippedFiles"`
+
+	// SkippedDependencyDirs lists the node_modules directories the scan did
+	// not enter, relative to the scan root and slash-separated. Installed
+	// packages are left out of every scan; this list says where they were,
+	// so that a report without their findings is not read as a full one.
+	SkippedDependencyDirs []string `json:"skippedDependencyDirs"`
+
+	// Skipped counts the directories the default rules kept out of the scan
+	// and the files in them, so that a report without their findings is not
+	// read as one that covered them. JSON always carries it.
+	Skipped SkippedDirectories `json:"skipped"`
+
+	// ScanRoot is the directory finding paths were walked from, or empty for
+	// a Git URL, whose finding paths are relative to the repository root. It
+	// is used to recompute the migration score and as the directory SARIF
+	// artifact URIs are relative to, and is not written to any report.
+	ScanRoot string `json:"-"`
 }
+
+// UnanalyzedFile is a file the scanner could not analyze to the end.
+type UnanalyzedFile struct {
+	File string `json:"file"`
+	// Line is the 1-based line being analyzed when the error occurred, or 0
+	// when it occurred before line-by-line analysis began. Findings the file
+	// produced before the error are kept in the report. For a dependency
+	// manifest that could not be decoded, it is the line where decoding
+	// stopped, and the manifest gives no findings.
+	Line   int    `json:"line,omitempty"`
+	Reason string `json:"reason"`
+}
+
+// internalErrorReason starts the Reason of a file whose analysis stopped on
+// an internal error.
+const internalErrorReason = "internal error: "
+
+// IsInternalError reports whether the file's analysis stopped on an internal
+// error, which is a defect in the scanner, rather than on a dependency
+// manifest that could not be decoded.
+func (u UnanalyzedFile) IsInternalError() bool {
+	return strings.HasPrefix(u.Reason, internalErrorReason)
+}
+
+// SkippedFile is a file the scanner did not search for cryptography because
+// its name or its line lengths mark it as minified or generated code, because
+// it is a dependency manifest the scanner has no reader for, or because it is
+// a report CryptoScan wrote.
+type SkippedFile struct {
+	File   string `json:"file"`
+	Reason string `json:"reason"`
+}
+
+// SkippedDirectories describes the directories the default rules kept out of
+// the scan, such as version control metadata, installed dependencies, editor
+// state, build output, and example, sample, demo, mock and test data
+// directories. Files is the number of files in them, counted without being
+// read, down to the depth limit. Rules names the rules that matched, such as
+// ".git", "node_modules" or "vendor", in name order, and Paths the
+// directories, relative to the scan root and slash-separated, in path order.
+//
+// A directory that the user's exclude patterns or the config file's
+// ignore.files also name, or that the depth limit keeps out, is not counted,
+// since Config.IncludeSkipped would not scan it either. Nor is the .git
+// directory of a URL scan's clone, which the clone made.
+type SkippedDirectories struct {
+	Files       int      `json:"files"`
+	Directories int      `json:"directories"`
+	Rules       []string `json:"rules"`
+	Paths       []string `json:"paths"`
+}
+
+// skippedDir is one directory a default rule kept out of the walk.
+type skippedDir struct {
+	path  string // relative to the scan root, slash-separated
+	rule  string
+	files int
+}
+
+// unreadManifestReason is the Reason of a dependency manifest the scanner has
+// no reader for, such as build.gradle or Pipfile.
+const unreadManifestReason = "dependency manifest: the scanner does not read this format"
+
+// IsUnreadManifest reports whether the file was skipped because it is a
+// dependency manifest the scanner does not read, rather than because it looks
+// minified or generated.
+func (sk SkippedFile) IsUnreadManifest() bool {
+	return sk.Reason == unreadManifestReason
+}
+
+// IsCryptoScanReport reports whether the file was skipped because it is a
+// report CryptoScan wrote, or the file the scan's own report replaces.
+func (sk SkippedFile) IsCryptoScanReport() bool {
+	return strings.HasPrefix(sk.Reason, reportReasonPrefix)
+}
+
+// IsRecognizedReport reports whether the file was skipped because it starts
+// like a report CryptoScan wrote, which Config.IncludeReports reads as source,
+// rather than because it is the file the scan's own report replaces.
+func (sk SkippedFile) IsRecognizedReport() bool {
+	return sk.IsCryptoScanReport() && sk.Reason != reportFileReason
+}
+
+// MetadataScanRoot is the Results.Metadata entry holding the directory the
+// scan's file paths are under. ScanTarget is the target as it was given, such
+// as "." or a repository URL, so a saved report needs this to turn each
+// finding's path back into a path relative to the scanned tree. A Git URL
+// scan has no entry: its paths are relative to the repository root already.
+const MetadataScanRoot = "scanRoot"
 
 // Insight provides actionable intelligence derived from findings
 type Insight struct {
@@ -126,6 +494,17 @@ type Summary struct {
 	// named in text rather than used. Reported so that the reduction is
 	// visible and recoverable with --include-narrative.
 	NarrativeSuppressed int `json:"narrativeSuppressedCount"`
+
+	// ByEvidence counts findings by the scanner rule that decided their
+	// context (see the Evidence constants in evidence.go). It describes the
+	// whole scan: findings withheld by the narrative rules are counted under
+	// their rule too, so the values add up to TotalFindings plus
+	// NarrativeSuppressed, and --include-narrative does not change the map.
+	ByEvidence map[string]int `json:"byEvidence"`
+
+	// WithheldByEvidence is the part of each ByEvidence count that is not in
+	// Findings. It is not serialized; narrativeSuppressedCount is the total.
+	WithheldByEvidence map[string]int `json:"-"`
 }
 
 // HasCritical returns true if any critical findings exist
@@ -150,6 +529,8 @@ type Scanner struct {
 	mu       sync.Mutex
 	findings []Finding
 	tempDir  string // Temporary directory for cloned repos
+	cloneGit string // The .git directory of a URL scan's clone, which the walk leaves out (see shouldSkipDir)
+	root     string // Scan root; path rules see only paths below it (see relPath)
 	stats    struct {
 		filesScanned  int
 		linesScanned  int
@@ -162,6 +543,30 @@ type Scanner struct {
 	// rather than counted so that the reported number is exactly what
 	// --include-narrative would add, after deduplication.
 	narrativeWithheld []Finding
+
+	// unanalyzed holds files whose analysis stopped on an internal error.
+	unanalyzed []UnanalyzedFile
+
+	// skipped holds files left out because they look minified or generated,
+	// are dependency manifests the scanner does not read, or are reports
+	// CryptoScan wrote.
+	skipped []SkippedFile
+
+	// dependencyDirs holds the node_modules directories the walk did not
+	// enter, relative to the scan root.
+	dependencyDirs []string
+
+	// skippedDirs holds the directories a default rule kept out of the walk.
+	skippedDirs []skippedDir
+
+	// reportFile is the file at Config.ReportFile when the scan began, or nil.
+	reportFile os.FileInfo
+
+	// configWithheld holds, per configuration-file setting, the matches that
+	// setting kept out of a report that would otherwise have contained them.
+	// configSkipped counts the paths ignore.files kept out of the scan.
+	configWithheld [configRuleCount][]Finding
+	configSkipped  ConfigPathsSkipped
 }
 
 // New creates a new Scanner instance
@@ -191,6 +596,7 @@ func (s *Scanner) Scan() (*Results, error) {
 	target := s.config.Target
 
 	// Handle Git URL - clone to temp directory
+	cloneRoot := ""
 	if isGitURL(target) {
 		clonePath, err := s.cloneRepository(target)
 		if err != nil {
@@ -199,6 +605,9 @@ func (s *Scanner) Scan() (*Results, error) {
 		// Clean up temp directory when done
 		defer s.Cleanup()
 		target = clonePath
+		cloneRoot = clonePath
+		s.cloneGit = filepath.Join(clonePath, ".git")
+		s.streamRelativeTo(cloneRoot)
 	}
 
 	info, err := os.Stat(target)
@@ -206,11 +615,19 @@ func (s *Scanner) Scan() (*Results, error) {
 		return nil, fmt.Errorf("cannot access target: %w", err)
 	}
 
+	if s.config.ReportFile != "" {
+		if reportInfo, err := os.Stat(s.config.ReportFile); err == nil {
+			s.reportFile = reportInfo
+		}
+	}
+
 	if info.IsDir() {
+		s.root = target
 		err = s.scanDirectory(target)
 	} else {
 		// Check if single file should be scanned (apply same filters as directory scan)
-		if s.shouldScanFile(target) {
+		s.root = filepath.Dir(target)
+		if s.shouldScanFile(filepath.Dir(target), target) {
 			err = s.scanFile(target)
 		}
 	}
@@ -219,7 +636,8 @@ func (s *Scanner) Scan() (*Results, error) {
 		return nil, err
 	}
 
-	// Deduplicate findings (same file+line+category = keep highest priority)
+	// Deduplicate findings (same file+line+category, and library for a
+	// dependency = keep highest priority)
 	raw := s.findings
 	s.findings = s.deduplicateFindings(s.findings)
 
@@ -229,11 +647,39 @@ func (s *Scanner) Scan() (*Results, error) {
 	// suppression overstated the number by more than 70% on a documentation
 	// tree, and a count a user cannot reproduce is a data-integrity defect.
 	narrativeCount := 0
+	scanned := s.findings
 	if len(s.narrativeWithheld) > 0 {
 		combined := make([]Finding, 0, len(raw)+len(s.narrativeWithheld))
 		combined = append(combined, raw...)
 		combined = append(combined, s.narrativeWithheld...)
-		narrativeCount = len(s.deduplicateFindings(combined)) - len(s.findings)
+		scanned = s.deduplicateFindings(combined)
+		narrativeCount = len(scanned) - len(s.findings)
+	}
+	byEvidence, withheldByEvidence := countByEvidence(scanned, s.findings)
+
+	var configReport *ConfigReport
+	var configWithheld []Finding
+	if s.config.ConfigFile != nil {
+		configReport, configWithheld = s.configReport(raw)
+	}
+
+	// The clone of a URL scan is removed when the scan ends, so the report
+	// gives each path relative to the repository root, where it is found in
+	// any checkout. The path rules applied during the walk saw the clone's
+	// paths, which is why the paths change only here.
+	if cloneRoot != "" {
+		for i := range s.findings {
+			s.findings[i].File = repoRelative(cloneRoot, s.findings[i].File)
+		}
+		for i := range s.unanalyzed {
+			s.unanalyzed[i].File = repoRelative(cloneRoot, s.unanalyzed[i].File)
+		}
+		for i := range s.skipped {
+			s.skipped[i].File = repoRelative(cloneRoot, s.skipped[i].File)
+		}
+		for i := range configWithheld {
+			configWithheld[i].File = repoRelative(cloneRoot, configWithheld[i].File)
+		}
 	}
 
 	// Sort findings by priority, breaking ties on location so that the order
@@ -256,30 +702,206 @@ func (s *Scanner) Scan() (*Results, error) {
 		return a.ID < b.ID
 	})
 
-	// Calculate migration score and enhance findings with QRAMM mapping
-	migrationScore := analyzer.CalculateMigrationScore(s.findings)
+	// Give every reported finding a command that shows the matched line and
+	// one concrete change.
+	remediation := analyzer.NewRemediationEngine()
+	for i := range s.findings {
+		remediation.Apply(&s.findings[i])
+	}
+
+	// Calculate migration score and enhance findings with QRAMM mapping.
+	// Finding paths start with the walked directory, so directories above it
+	// are not mistaken for test directories. A URL scan's paths are relative
+	// to the repository root already, and it records no root.
+	root := s.root
+	metadata := map[string]string{}
+	if cloneRoot != "" {
+		root = ""
+	} else {
+		metadata[MetadataScanRoot] = root
+	}
+	migrationScore := analyzer.CalculateMigrationScoreForRoot(s.findings, root)
+
+	// Sorted for the same reason as the findings: files are scanned in
+	// parallel, and the report must not depend on which worker finished first.
+	unanalyzed := make([]UnanalyzedFile, len(s.unanalyzed))
+	copy(unanalyzed, s.unanalyzed)
+	sort.Slice(unanalyzed, func(i, j int) bool {
+		return unanalyzed[i].File < unanalyzed[j].File
+	})
+	skipped := make([]SkippedFile, len(s.skipped))
+	copy(skipped, s.skipped)
+	sort.Slice(skipped, func(i, j int) bool {
+		return skipped[i].File < skipped[j].File
+	})
+	dependencyDirs := make([]string, len(s.dependencyDirs))
+	copy(dependencyDirs, s.dependencyDirs)
+	sort.Strings(dependencyDirs)
+	skippedDirs := s.skippedDirectories()
 
 	// Build results
 	results := &Results{
-		Tool:           ToolInfo{Name: "CryptoScan", Version: version.Get()},
-		Findings:       s.findings,
-		MigrationScore: migrationScore,
-		FilesScanned:   s.stats.filesScanned,
-		LinesScanned:   s.stats.linesScanned,
-		BytesScanned:   s.stats.bytesScanned,
-		LanguageStats:  s.stats.languageStats,
-		Metadata:       make(map[string]string),
+		Tool:            ToolInfo{Name: toolName, Version: version.Get()},
+		Findings:        s.findings,
+		MigrationScore:  migrationScore,
+		ScanRoot:        root,
+		FilesScanned:    s.stats.filesScanned,
+		LinesScanned:    s.stats.linesScanned,
+		BytesScanned:    s.stats.bytesScanned,
+		LanguageStats:   s.stats.languageStats,
+		Metadata:        metadata,
+		Config:          configReport,
+		ConfigWithheld:  configWithheld,
+		UnanalyzedFiles: unanalyzed,
+		SkippedFiles:    skipped,
+
+		SkippedDependencyDirs: dependencyDirs,
+		Skipped:               skippedDirs,
 	}
 
 	results.Summary = s.calculateSummary()
 	results.Summary.NarrativeSuppressed = narrativeCount
+	results.Summary.ByEvidence = byEvidence
+	results.Summary.WithheldByEvidence = withheldByEvidence
 	results.Insights = s.generateInsights()
 
 	return results, nil
 }
 
+// ErrCloneFailed reports that git could not clone the repository URL given as
+// the scan target. git clone exits with status 128 both when the repository
+// is not found and when the host cannot be reached, so the error does not try
+// to tell those apart.
+var ErrCloneFailed = errors.New("repository not found or not accessible")
+
+// configReport counts what each configuration-file setting removed. As with
+// the narrative count, each number is what removing that setting would add to
+// the report after deduplication, not the raw number of matches it held back,
+// and the severities counted are those of the findings it would add. The
+// matches of a source file and the dependency findings of a manifest are
+// held back alike, so both are counted. The baseline count is added by the
+// caller, which applies the baseline. The findings returned with the report
+// are those the settings kept out of the scanned code, for
+// Results.ConfigWithheld.
+func (s *Scanner) configReport(raw []Finding) (*ConfigReport, []Finding) {
+	rules := s.config.ConfigFile
+	report := &ConfigReport{
+		Path:         rules.Path,
+		Source:       rules.Source,
+		PathsSkipped: s.configSkipped,
+	}
+
+	var counts [configRuleCount]int
+	var severities [configRuleCount]ConfigSeverityCounts
+	var fromCode []Finding
+	combined := append([]Finding(nil), raw...)
+	prev := len(s.findings)
+	for rule, withheld := range s.configWithheld {
+		if len(withheld) == 0 {
+			continue
+		}
+		combined = append(combined, withheld...)
+		deduped := s.deduplicateFindings(combined)
+		// Deduplication keeps each location in the order it first appears,
+		// so the locations this setting adds come after the ones before it.
+		for _, f := range deduped[prev:] {
+			severities[rule].Add(f.Severity)
+			// The file is scanned like any other file in the tree, and a
+			// pattern ID in its own ignore list can match. Such a match is
+			// counted against the setting that removed it, but it is the
+			// file's own text, so it is not one the file kept out of the code.
+			if rules.Path == "" || filepath.Clean(f.File) != filepath.Clean(rules.Path) {
+				fromCode = append(fromCode, f)
+			}
+		}
+		counts[rule] = len(deduped) - prev
+		prev = len(deduped)
+	}
+
+	byRule := severities[configRulePatterns].Plus(severities[configRuleCategories]).Plus(severities[configRuleMinSeverity])
+	report.FindingsRemoved = ConfigFindingsRemoved{
+		IgnorePatterns:             counts[configRulePatterns],
+		IgnoreCategories:           counts[configRuleCategories],
+		MinSeverity:                counts[configRuleMinSeverity],
+		Total:                      counts[configRulePatterns] + counts[configRuleCategories] + counts[configRuleMinSeverity],
+		BySeverity:                 byRule,
+		IgnorePatternsBySeverity:   severities[configRulePatterns],
+		IgnoreCategoriesBySeverity: severities[configRuleCategories],
+		MinSeverityBySeverity:      severities[configRuleMinSeverity],
+	}
+	report.Unbaselined = CountSeverities(fromCode)
+	return report, fromCode
+}
+
+// The environment variables that give the clone of an https repository URL a
+// user name and password, so that neither has to be written into the URL,
+// where the command line of this process and of git, and the clone's
+// .git/config, would hold it.
+const (
+	EnvGitUsername = "CRYPTOSCAN_GIT_USERNAME"
+	EnvGitPassword = "CRYPTOSCAN_GIT_PASSWORD"
+)
+
+// gitCredentialHelper is the credential helper git runs for the clone when
+// CRYPTOSCAN_GIT_PASSWORD is set. git runs it with sh and the operation as
+// its argument. For "get" it prints the password, and the user name when
+// CRYPTOSCAN_GIT_USERNAME is set, from the environment git inherits; test and
+// printf are builtins of sh, bash, dash, ksh and zsh, so the values are on the
+// command line of no process. For "store" and "erase" it does nothing, so it
+// does not save the credential.
+const gitCredentialHelper = `!f() { test "$1" = get || return 0; ` +
+	`test -z "$` + EnvGitUsername + `" || printf 'username=%s\n' "$` + EnvGitUsername + `"; ` +
+	`printf 'password=%s\n' "$` + EnvGitPassword + `"; }; f`
+
+// cloneCredentialArgs returns the git options that make the clone of target
+// take its credential from gitCredentialHelper, or nil when
+// CRYPTOSCAN_GIT_PASSWORD is not set or target is not an https URL, so that
+// the password is not sent over a connection that is not encrypted. The
+// helper is set for the target's host and port alone, after an empty value
+// that clears the helpers set before it for them: git offers the password to
+// no other host and port, not even one a redirect leads to, and the helpers
+// in the user's git configuration are not run for the clone, so they neither
+// supply a credential nor save this one. Options given to git before the
+// clone command are not written to the clone's .git/config.
+//
+// The host is part of the name of the configuration key, and git ends that
+// name at the first "=" of a -c option, so nil is also returned for a host
+// that isCredentialHost does not accept.
+func cloneCredentialArgs(target string) []string {
+	if os.Getenv(EnvGitPassword) == "" {
+		return nil
+	}
+	u, err := url.Parse(target)
+	if err != nil || u.Scheme != "https" || !isCredentialHost(u.Host) {
+		return nil
+	}
+	key := "credential." + u.Scheme + "://" + u.Host + ".helper"
+	return []string{"-c", key + "=", "-c", key + "=" + gitCredentialHelper}
+}
+
+// credentialHost matches a host name of ASCII letters, digits, dots and
+// dashes, or a bracketed address of hex digits, colons and dots, followed by
+// nothing or by a colon and a port number. The first group is the bracketed
+// address.
+var credentialHost = regexp.MustCompile(`^(?:[A-Za-z0-9.-]+|\[([0-9A-Fa-f:.]+)\])(?::[0-9]+)?$`)
+
+// isCredentialHost reports whether host, a URL's host and port as url.Parse
+// returns them, is a host name of ASCII letters, digits, dots and dashes or
+// an IPv6 address in brackets with no zone, with or without a port number.
+func isCredentialHost(host string) bool {
+	m := credentialHost.FindStringSubmatch(host)
+	if m == nil {
+		return false
+	}
+	if m[1] == "" {
+		return true
+	}
+	addr, err := netip.ParseAddr(m[1])
+	return err == nil && addr.Is6()
+}
+
 // cloneRepository clones a Git repository to a temporary directory
-func (s *Scanner) cloneRepository(url string) (string, error) {
+func (s *Scanner) cloneRepository(target string) (string, error) {
 	// Create temp directory
 	tempDir, err := os.MkdirTemp("", "cryptoscan-*")
 	if err != nil {
@@ -288,11 +910,16 @@ func (s *Scanner) cloneRepository(url string) (string, error) {
 	s.tempDir = tempDir
 
 	// Clone with shallow depth for speed, quiet mode
-	cmd := exec.Command("git", "clone", "--depth", "1", "--single-branch", "--quiet", url, tempDir)
+	args := cloneCredentialArgs(target)
+	args = append(args, "clone", "--depth", "1", "--single-branch", "--quiet", target, tempDir)
+	cmd := exec.Command("git", args...)
 
 	if err := cmd.Run(); err != nil {
 		os.RemoveAll(tempDir)
-		return "", fmt.Errorf("git clone failed: %w", err)
+		if errors.Is(err, exec.ErrNotFound) {
+			return "", fmt.Errorf("git is required to scan a repository URL: %w", err)
+		}
+		return "", fmt.Errorf("%w (git clone: %v)", ErrCloneFailed, err)
 	}
 
 	return tempDir, nil
@@ -306,6 +933,33 @@ func (s *Scanner) Cleanup() {
 	}
 }
 
+// streamRelativeTo makes the streaming and progress callbacks of a URL scan
+// see each path relative to the repository root cloned at root, the form the
+// report gives it.
+func (s *Scanner) streamRelativeTo(root string) {
+	if onFinding := s.config.OnFinding; onFinding != nil {
+		s.config.OnFinding = func(f Finding) {
+			f.File = repoRelative(root, f.File)
+			onFinding(f)
+		}
+	}
+	if onFileScanned := s.config.OnFileScanned; onFileScanned != nil {
+		s.config.OnFileScanned = func(path string) {
+			onFileScanned(repoRelative(root, path))
+		}
+	}
+}
+
+// repoRelative returns path relative to root, slash-separated, or path as it
+// is when it is not below root.
+func repoRelative(root, path string) string {
+	rel, err := filepath.Rel(root, path)
+	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return path
+	}
+	return filepath.ToSlash(rel)
+}
+
 func (s *Scanner) scanDirectory(root string) error {
 	// Collect files to scan (fast walk, no I/O)
 	var filesToScan []string
@@ -314,9 +968,17 @@ func (s *Scanner) scanDirectory(root string) error {
 			return nil
 		}
 		if d.IsDir() {
-			return s.shouldSkipDir(root, path, d.Name())
+			if err := s.shouldSkipDir(root, path, d.Name()); err != nil {
+				return err
+			}
+			// A directory at the depth limit is not entered: the files in it
+			// would sit one level deeper than the limit allows.
+			if s.config.MaxDepth > 0 && depth(root, path) >= s.config.MaxDepth {
+				return fs.SkipDir
+			}
+			return nil
 		}
-		if s.shouldScanFile(path) {
+		if s.shouldScanFile(root, path) {
 			filesToScan = append(filesToScan, path)
 		}
 		return nil
@@ -356,66 +1018,325 @@ func (s *Scanner) scanDirectory(root string) error {
 	return nil
 }
 
-func (s *Scanner) shouldSkipDir(root, path, name string) error {
-	relPath, _ := filepath.Rel(root, path)
-	pathLower := strings.ToLower(path)
-
-	// Always skip these directory names
-	skipDirs := map[string]bool{
-		// Version control
-		".git": true, ".svn": true, ".hg": true,
-		// Dependencies
-		"node_modules": true, "__pycache__": true,
-		// IDE
-		".idea": true, ".vscode": true,
-		// Build outputs (these contain compiled/bundled code with false positives)
-		".next": true, "dist": true, "build": true, "out": true,
-		".output": true, ".nuxt": true, ".cache": true,
-		// Coverage and test artifacts
-		"coverage": true, ".nyc_output": true,
-		// Compiled binaries
-		"bin": true,
-		// Example/demo directories (often contain non-production code)
-		"examples": true, "example": true, "samples": true, "sample": true,
-		"demo": true, "demos": true, "mock": true, "mocks": true,
-		"fixtures": true, "testdata": true, "test-fixtures": true,
-		// Terraform/infrastructure state
-		".terraform": true,
+// depth returns how many directories below the scan root path is: 0 for the
+// root itself, 1 for a file or directory directly in it.
+func depth(root, path string) int {
+	rel, err := filepath.Rel(root, path)
+	if err != nil || rel == "." {
+		return 0
 	}
-	if skipDirs[name] {
+	return strings.Count(rel, string(filepath.Separator)) + 1
+}
+
+// relPath returns path relative to the scan root, slash-separated and with a
+// leading slash, so that a segment rule such as "/docs/" also matches a
+// directory at the top of the target. The scan root itself is "/".
+//
+// Every built-in path rule tests this form, never the absolute path. A
+// directory above the scan root is not part of what the user asked to scan,
+// and its name must not change the result: tested against the absolute path,
+// a checkout under ~/work/docs/ scanned zero files and exited 0.
+func (s *Scanner) relPath(path string) string {
+	rel, err := filepath.Rel(s.root, path)
+	if err != nil {
+		rel = filepath.Base(path)
+	}
+	if rel == "." {
+		return "/"
+	}
+	return "/" + filepath.ToSlash(rel)
+}
+
+// analyzeFile classifies a file by its scan-relative path, so that the
+// documentation, test, vendor and generated rules see only directories inside
+// the target. The returned context keeps the real path.
+func (s *Scanner) analyzeFile(path string) *analyzer.FileContext {
+	ctx := analyzer.Analyze(s.relPath(path))
+	ctx.Path = path
+	return ctx
+}
+
+// skipDirNames are the directory names the walk does not enter by default. A
+// name matches only as written, as the directory names in DefaultExcludeGlobs
+// do: the walk enters a directory named Dist.
+var skipDirNames = map[string]bool{
+	// Version control
+	".git": true, ".svn": true, ".hg": true,
+	// Dependencies
+	"node_modules": true, "__pycache__": true,
+	// IDE
+	".idea": true, ".vscode": true,
+	// Build outputs (these contain compiled/bundled code with false positives)
+	".next": true, "dist": true, "build": true, "out": true,
+	".output": true, ".nuxt": true, ".cache": true,
+	// Coverage and test artifacts
+	"coverage": true, ".nyc_output": true,
+	// Compiled binaries
+	"bin": true,
+	// Example/demo directories (often contain non-production code)
+	"examples": true, "example": true, "samples": true, "sample": true,
+	"demo": true, "demos": true, "mock": true, "mocks": true,
+	"fixtures": true, "testdata": true, "test-fixtures": true,
+	// Terraform/infrastructure state
+	".terraform": true,
+}
+
+// skipPathPatterns are matched against the scan-relative path of a directory,
+// as relPath returns it, in the letter case it is written in, as skipDirNames
+// are. A pattern that ends in a name from skipDirNames would keep nothing
+// more out: the walk does not enter a directory with that name, so it
+// reaches no path below one. Patterns such as "/dist/" were here, matched
+// against the lowercased path, so the walk entered a directory named Dist
+// and scanned the files directly in it, while a directory inside it, such as
+// Dist/sub, was left out under the rule dist.
+var skipPathPatterns = []string{
+	"/standalone/",    // Next.js standalone builds
+	"/target/apidocs", // Java generated API docs
+	"/target/site/",   // Maven site docs
+	"/.egg-info/",     // Python build artifacts
+}
+
+// builtinSkipRule returns the built-in rule that keeps a directory out of the
+// walk, given its name and its scan-relative path, or "" when no built-in
+// rule does. The rule is the directory name for skipDirNames and the pattern
+// without its slashes for skipPathPatterns.
+func builtinSkipRule(name, rel string) string {
+	if skipDirNames[name] {
+		return name
+	}
+	for _, pattern := range skipPathPatterns {
+		if strings.Contains(rel, pattern) {
+			return strings.Trim(pattern, "/")
+		}
+	}
+	return ""
+}
+
+func (s *Scanner) shouldSkipDir(root, path, name string) error {
+	// The .git directory of a URL scan's clone was made by the clone and is
+	// not part of the repository's content, so it is left out without being
+	// counted as skipped, and IncludeSkipped does not walk it either.
+	if s.cloneGit != "" && path == s.cloneGit {
 		return filepath.SkipDir
 	}
 
-	// Also check if ANY path component is a skip directory
-	// This catches nested cases like .next/standalone/.next/ or sdk/typescript/dist/
-	skipPathPatterns := []string{
-		"/.next/", "/dist/", "/build/", "/out/", "/.output/",
-		"/.nuxt/", "/.cache/", "/node_modules/", "/__pycache__/",
-		"/coverage/", "/.nyc_output/", "/bin/",
-		"/standalone/",    // Next.js standalone builds
-		"/target/apidocs", // Java generated API docs
-		"/target/site/",   // Maven site docs
-		"/.egg-info/",     // Python build artifacts
-	}
-	for _, pattern := range skipPathPatterns {
-		if strings.Contains(pathLower, pattern) {
+	relPath, _ := filepath.Rel(root, path)
+
+	// The scan root is what the user asked to scan, so the built-in skip
+	// rules below never apply to it, whatever it is called. User exclude
+	// patterns still do.
+	isRoot := path == root
+
+	if !isRoot && !s.config.IncludeSkipped {
+		if rule := builtinSkipRule(name, s.relPath(path)); rule != "" {
+			// An installed dependency tree holds the code of every package
+			// the project uses, and the report names it so that its absence
+			// is not read as an absence of cryptography.
+			if name == "node_modules" {
+				s.mu.Lock()
+				s.dependencyDirs = append(s.dependencyDirs, filepath.ToSlash(relPath))
+				s.mu.Unlock()
+			}
+			s.skipDefaultDir(root, path, relPath, rule)
 			return filepath.SkipDir
 		}
 	}
 
-	for _, pattern := range s.config.ExcludeGlobs {
-		if matched, _ := filepath.Match(pattern, relPath); matched {
-			return filepath.SkipDir
+	if s.excluded(relPath, true) {
+		return filepath.SkipDir
+	}
+
+	if !s.config.IncludeSkipped {
+		for _, pattern := range s.config.DefaultExcludes {
+			if matchesExclude(pattern, relPath, true) {
+				// The rule is named for the directory the pattern names, as
+				// "vendor" for "vendor/*".
+				rule, _ := dirPattern(pattern)
+				s.skipDefaultDir(root, path, relPath, rule)
+				return filepath.SkipDir
+			}
 		}
-		if matched, _ := filepath.Match(pattern, name); matched {
-			return filepath.SkipDir
-		}
+	}
+
+	if s.ignoredByConfigFile(relPath, true) {
+		s.mu.Lock()
+		s.configSkipped.Directories++
+		s.mu.Unlock()
+		return filepath.SkipDir
 	}
 
 	return nil
 }
 
-func (s *Scanner) shouldScanFile(path string) bool {
+// skipDefaultDir records the directory at path, which a default rule keeps
+// out of the walk, with the number of files in it. A directory that would
+// stay out of the scan without the default rules is not recorded, since
+// --include-skipped would not scan it: one that an exclude pattern of the
+// user's or the config file's ignore.files names, and one at the depth limit.
+func (s *Scanner) skipDefaultDir(root, path, rel, rule string) {
+	if s.excluded(rel, true) || s.ignoredByConfigFile(rel, true) {
+		return
+	}
+	if s.config.MaxDepth > 0 && depth(root, path) >= s.config.MaxDepth {
+		return
+	}
+	files := s.countFiles(root, path)
+	s.mu.Lock()
+	s.skippedDirs = append(s.skippedDirs, skippedDir{path: filepath.ToSlash(rel), rule: rule, files: files})
+	s.mu.Unlock()
+}
+
+// countFiles returns the number of files the walk would reach under dir if it
+// entered it: every entry that is not a directory, down to the depth limit.
+// The files are not opened.
+func (s *Scanner) countFiles(root, dir string) int {
+	n := 0
+	_ = filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.IsDir() {
+			if path != dir && s.config.MaxDepth > 0 && depth(root, path) >= s.config.MaxDepth {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		n++
+		return nil
+	})
+	return n
+}
+
+// skippedDirectories returns what Results.Skipped reports, in an order that
+// does not depend on the order of the walk.
+func (s *Scanner) skippedDirectories() SkippedDirectories {
+	out := SkippedDirectories{Rules: []string{}, Paths: []string{}}
+	dirs := make([]skippedDir, len(s.skippedDirs))
+	copy(dirs, s.skippedDirs)
+	sort.Slice(dirs, func(i, j int) bool {
+		return dirs[i].path < dirs[j].path
+	})
+	rules := make(map[string]bool)
+	for _, d := range dirs {
+		out.Files += d.files
+		out.Paths = append(out.Paths, d.path)
+		if !rules[d.rule] {
+			rules[d.rule] = true
+			out.Rules = append(out.Rules, d.rule)
+		}
+	}
+	out.Directories = len(dirs)
+	sort.Strings(out.Rules)
+	return out
+}
+
+// dirPattern returns an exclude pattern without a leading "./" and without a
+// "/", "/*" or "/**" ending, and reports whether it had such an ending: a
+// pattern with one names a directory and everything in it.
+func dirPattern(pattern string) (string, bool) {
+	pattern = strings.TrimPrefix(pattern, "./")
+	for _, suffix := range []string{"/**", "/*", "/"} {
+		if strings.HasSuffix(pattern, suffix) {
+			return strings.TrimSuffix(pattern, suffix), true
+		}
+	}
+	return pattern, false
+}
+
+// excluded reports whether any exclude pattern matches rel, a path relative to
+// the scan root.
+func (s *Scanner) excluded(rel string, isDir bool) bool {
+	for _, pattern := range s.config.ExcludeGlobs {
+		if matchesExclude(pattern, rel, isDir) {
+			return true
+		}
+	}
+	return false
+}
+
+// defaultExcluded reports whether a DefaultExcludes pattern matches the file
+// at rel, a path relative to the scan root. With IncludeSkipped, the patterns
+// that name a directory and everything in it are not applied, since the
+// directories they name are walked.
+func (s *Scanner) defaultExcluded(rel string) bool {
+	for _, pattern := range s.config.DefaultExcludes {
+		if _, namesDir := dirPattern(pattern); namesDir && s.config.IncludeSkipped {
+			continue
+		}
+		if matchesExclude(pattern, rel, false) {
+			return true
+		}
+	}
+	return false
+}
+
+// ignoredByConfigFile reports whether a pattern in the config file's
+// ignore.files matches rel, a path relative to the scan root.
+func (s *Scanner) ignoredByConfigFile(rel string, isDir bool) bool {
+	rules := s.config.ConfigFile
+	if rules == nil {
+		return false
+	}
+	for _, pattern := range rules.IgnoreFiles {
+		if matchesExclude(pattern, rel, isDir) {
+			return true
+		}
+	}
+	return false
+}
+
+// matchesExclude reports whether the file or directory at rel, a path relative
+// to the scan root, is excluded by pattern.
+//
+//   - A pattern with no "/" matches a file or directory name at any depth
+//     ("*_test.go", "vendor").
+//   - A pattern ending in "/", "/*" or "/**" excludes the directories it names
+//     and everything inside them ("vendor/*"). The part before the suffix is
+//     matched by these same rules, so "vendor/*" names a vendor directory at
+//     any depth and "src/generated/*" names the one under the scan root.
+//   - Any other pattern is matched against the path from the scan root, and a
+//     directory it matches is excluded with everything inside it
+//     ("src/*.pb.go", "src/generated").
+//
+// The scan root itself is never excluded, so a directory can still be scanned
+// by passing it as the target. Each "/"-separated segment is matched with
+// path.Match, where "*" does not cross a "/".
+func matchesExclude(pattern, rel string, isDir bool) bool {
+	rel = filepath.ToSlash(rel)
+	if rel == "" || rel == "." {
+		return false
+	}
+
+	pattern, dirOnly := dirPattern(pattern)
+	if pattern == "" {
+		return false
+	}
+
+	// parts[:n] are the elements a match may land on. A file's own name is
+	// the last element, and a directory-only pattern cannot name a file.
+	parts := strings.Split(rel, "/")
+	n := len(parts)
+	if dirOnly && !isDir {
+		n--
+	}
+
+	if !strings.Contains(pattern, "/") {
+		for _, part := range parts[:n] {
+			if matched, _ := path.Match(pattern, part); matched {
+				return true
+			}
+		}
+		return false
+	}
+	for i := 1; i <= n; i++ {
+		if matched, _ := path.Match(pattern, strings.Join(parts[:i], "/")); matched {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *Scanner) shouldScanFile(root, path string) bool {
 	name := filepath.Base(path)
 	nameLower := strings.ToLower(name)
 	ext := filepath.Ext(path)
@@ -441,12 +1362,6 @@ func (s *Scanner) shouldScanFile(path string) bool {
 
 	// Skip source map files (e.g., foo.js.map, foo.css.map)
 	if strings.HasSuffix(nameLower, ".js.map") || strings.HasSuffix(nameLower, ".css.map") {
-		return false
-	}
-
-	// Skip minified files (contain bundled code with coincidental matches)
-	if strings.HasSuffix(nameLower, ".min.js") || strings.HasSuffix(nameLower, ".min.css") ||
-		strings.HasSuffix(nameLower, "-min.js") || strings.HasSuffix(nameLower, "-min.css") {
 		return false
 	}
 
@@ -486,18 +1401,11 @@ func (s *Scanner) shouldScanFile(path string) bool {
 	}
 
 	// Get file context
-	ctx := analyzer.Analyze(path)
+	ctx := s.analyzeFile(path)
 
 	// Skip documentation if not explicitly included
 	if !s.config.IncludeDocs && ctx.FileType == analyzer.FileTypeDocumentation {
 		return false
-	}
-
-	// Check exclude patterns
-	for _, pattern := range s.config.ExcludeGlobs {
-		if matched, _ := filepath.Match(pattern, name); matched {
-			return false
-		}
 	}
 
 	// Check include patterns
@@ -514,10 +1422,55 @@ func (s *Scanner) shouldScanFile(path string) bool {
 		}
 	}
 
+	// Skip minified files (contain bundled code with coincidental matches).
+	// They can still hold cryptography, so each one is listed as skipped.
+	// Checked after the documentation and include rules, so that a file is
+	// listed only if it would otherwise have been scanned, and before the
+	// exclude patterns, where DefaultExcludeGlobs matches *.min.js and
+	// *.min.css as well.
+	if suffix := minifiedNameSuffix(nameLower); suffix != "" {
+		s.skip(path, "minified: the file name ends in "+suffix)
+		return false
+	}
+
+	// Check exclude patterns
+	rel, err := filepath.Rel(root, path)
+	if err != nil {
+		rel = name
+	}
+	if s.excluded(rel, false) || s.defaultExcluded(rel) {
+		return false
+	}
+
+	// Checked last, so that a file is counted only if it would otherwise have
+	// been scanned.
+	if s.ignoredByConfigFile(rel, false) {
+		s.mu.Lock()
+		s.configSkipped.Files++
+		s.mu.Unlock()
+		return false
+	}
+
 	return true
 }
 
 func (s *Scanner) scanFile(path string) error {
+	// An internal error while analyzing one file must not end the run for
+	// every other file. Recover, record the file as not analyzed, and let the
+	// caller go on to the next one.
+	currentLine := 0
+	defer func() {
+		if r := recover(); r != nil {
+			s.mu.Lock()
+			s.unanalyzed = append(s.unanalyzed, UnanalyzedFile{
+				File:   path,
+				Line:   currentLine,
+				Reason: internalErrorReason + fmt.Sprint(r),
+			})
+			s.mu.Unlock()
+		}
+	}()
+
 	file, err := os.Open(path)
 	if err != nil {
 		return nil
@@ -531,40 +1484,68 @@ func (s *Scanner) scanFile(path string) error {
 	}
 	fileSize := fileInfo.Size()
 
+	// A report CryptoScan wrote is not source, and it is not read as a
+	// dependency manifest either. With IncludeReports, a file that starts
+	// like one is read as any other file is.
+	if s.reportFile != nil && os.SameFile(s.reportFile, fileInfo) {
+		s.skip(path, reportFileReason)
+		return nil
+	}
+	if !s.config.IncludeReports {
+		if format := reportFormat(file); format != "" {
+			s.skip(path, reportReasonPrefix+format)
+			return nil
+		}
+	}
+
 	// Analyze file context
-	fileCtx := analyzer.Analyze(path)
+	fileCtx := s.analyzeFile(path)
 
-	s.mu.Lock()
-	s.stats.filesScanned++
-	s.stats.bytesScanned += fileSize
-	s.stats.languageStats[string(fileCtx.Language)]++
-	s.mu.Unlock()
+	// countScanned is called once the file is known to be searched, so a file
+	// listed as skipped is not also counted as scanned.
+	countScanned := func() {
+		s.mu.Lock()
+		s.stats.filesScanned++
+		s.stats.bytesScanned += fileSize
+		s.stats.languageStats[string(fileCtx.Language)]++
+		s.mu.Unlock()
 
-	// Progress callback
-	if s.config.OnFileScanned != nil {
-		s.config.OnFileScanned(path)
+		// Progress callback
+		if s.config.OnFileScanned != nil {
+			s.config.OnFileScanned(path)
+		}
 	}
 
 	// Check if this is a dependency file
 	if fileCtx.FileType == analyzer.FileTypeDependency {
-		return s.scanDependencyFile(path, fileCtx)
+		s.scanDependencyFile(path, countScanned)
+		return nil
 	}
 
 	// Read all lines first for context extraction
 	allLines, err := s.readFileLines(path)
 	if err != nil {
+		// A line too long for the reader marks a minified or generated file
+		// as surely as the line lengths below do, and is reported the same way.
+		if errors.Is(err, bufio.ErrTooLong) {
+			s.skip(path, "minified or generated: a line is 1 MB or longer")
+		}
 		return nil
 	}
 
 	// Skip minified files (detected by average line length)
 	if isMinifiedFile(allLines) {
+		s.skip(path, fmt.Sprintf("minified or generated: its lines average %d bytes", averageLineLength(allLines)))
 		return nil
 	}
+
+	countScanned()
 
 	var prevLines []string
 
 	for lineNum, line := range allLines {
 		lineNum++ // Convert to 1-based
+		currentLine = lineNum
 
 		s.mu.Lock()
 		s.stats.linesScanned++
@@ -596,8 +1577,10 @@ func (s *Scanner) scanFile(path string) error {
 			continue
 		}
 
-		// Run pattern matching with context
-		matches := s.patterns.MatchWithContext(line, path, lineNum, fileCtx, lineCtx)
+		// Run pattern matching with context. The matcher is given the whole
+		// file, so a pattern that decodes the block a match opens, such as a
+		// certificate, can read the lines after it.
+		matches := s.patterns.MatchInFile(allLines, lineNum-1, path, fileCtx, lineCtx)
 
 		for _, m := range matches {
 			// Apply confidence filter
@@ -620,24 +1603,40 @@ func (s *Scanner) scanFile(path string) error {
 				continue
 			}
 
-			// Add source context (3 lines before and after)
-			m.SourceContext = s.extractSourceContext(allLines, lineNum, 3)
+			// Add the source lines around the match, as many as the config asks for
+			m.SourceContext = s.extractSourceContext(allLines, lineNum, s.config.ContextLines)
 
 			// Apply severity filter
 			if m.Severity < s.config.MinSeverity {
 				continue
 			}
 
-			// The evidence check runs last, after every other filter, so that
-			// the withheld set contains only matches that would otherwise have
+			// The evidence check runs after every other filter, so that the
+			// withheld set contains only matches that would otherwise have
 			// been reported. Anything else makes the "N withheld" count larger
 			// than what --include-narrative actually returns.
 			//
 			// The classification is recorded on the finding even when it is
 			// reported, so that deduplication can prefer an operational match
 			// over a narrative one at the same location.
-			m.Narrative = s.isNarrativeMention(m, line, fileCtx)
-			if m.Narrative && !s.config.IncludeNarrative {
+			m.EvidenceKind, m.Narrative = s.evidenceKind(m, line, fileCtx)
+			withheldAsNarrative := m.Narrative && !s.config.IncludeNarrative
+
+			// Configuration-file rules run after the command-line filters, so
+			// a match is held for counting only if the report would otherwise
+			// have contained it. A narrative match the file removes is dropped
+			// without being counted under either heading, as it was when the
+			// file's rules were merged into the command-line ones.
+			if rule, ok := s.configRuleFor(m); ok {
+				if !withheldAsNarrative {
+					s.mu.Lock()
+					s.configWithheld[rule] = append(s.configWithheld[rule], m)
+					s.mu.Unlock()
+				}
+				continue
+			}
+
+			if withheldAsNarrative {
 				s.mu.Lock()
 				s.narrativeWithheld = append(s.narrativeWithheld, m)
 				s.mu.Unlock()
@@ -726,7 +1725,8 @@ func isNextLineDirective(line string) bool {
 
 // isBlanketIgnore checks if an ignore directive is a blanket ignore (no specific pattern)
 func (s *Scanner) isBlanketIgnore(line string) bool {
-	lowerLine := strings.ToLower(line)
+	// idx is found in lowerLine and used to slice line.
+	lowerLine := analyzer.LowerSameOffsets(line)
 
 	// Find the ignore directive
 	idx := strings.Index(lowerLine, "cryptoscan:ignore")
@@ -789,7 +1789,8 @@ func (s *Scanner) hasPatternSpecificIgnore(line string, allLines []string, lineN
 //	"// cryptoscan:ignore RSA-001,CERT-*" -> ["RSA-001", "CERT-*"]
 //	"// cryptoscan:ignore" -> [] (blanket ignore, no specific patterns)
 func (s *Scanner) extractIgnorePatterns(line string) []string {
-	lowerLine := strings.ToLower(line)
+	// idx is found in lowerLine and used to slice line.
+	lowerLine := analyzer.LowerSameOffsets(line)
 
 	// Find the ignore directive
 	var idx int
@@ -875,18 +1876,42 @@ func (s *Scanner) extractSourceContext(allLines []string, lineNum int, contextLi
 	return ctx
 }
 
-func (s *Scanner) scanDependencyFile(path string, fileCtx *analyzer.FileContext) error {
+// scanDependencyFile reports the crypto libraries a dependency manifest lists,
+// calling countScanned once the manifest has been read and decoded. A
+// manifest the scanner has no reader for, such as build.gradle, is listed as
+// skipped, and one that cannot be decoded is listed as not analyzed, with the
+// line where decoding stopped, rather than counted as a scanned file with
+// nothing in it. One that cannot be read is left out of the counts without a
+// notice, as an unreadable source file is.
+func (s *Scanner) scanDependencyFile(path string, countScanned func()) {
+	if !analyzer.ReadsManifest(path) {
+		s.skip(path, unreadManifestReason)
+		return
+	}
 	deps, err := analyzer.ScanDependencies(path)
 	if err != nil {
-		return nil // Don't fail on dependency scanning errors
+		var manifestErr *analyzer.ManifestError
+		if errors.As(err, &manifestErr) {
+			s.mu.Lock()
+			s.unanalyzed = append(s.unanalyzed, UnanalyzedFile{
+				File:   path,
+				Line:   manifestErr.Line,
+				Reason: manifestErr.Reason,
+			})
+			s.mu.Unlock()
+		}
+		return
 	}
+	countScanned()
 
 	for _, dep := range deps {
+		patternID := DependencyPatternPrefix + dep.Library.Name
 		finding := Finding{
-			ID:          fmt.Sprintf("DEP-%s-%s", dep.Library.Name, filepath.Base(path)),
-			Type:        "Crypto Library Dependency",
+			ID:          patternID + "-" + filepath.Base(path),
+			PatternID:   patternID,
+			Type:        dependencyFindingType,
 			FindingType: types.FindingTypeDependency,
-			Category:    "dependency",
+			Category:    dependencyCategory,
 			Algorithm:   strings.Join(dep.Library.Algorithms, ", "),
 			File:        path,
 			Line:        1,
@@ -899,11 +1924,28 @@ func (s *Scanner) scanDependencyFile(path string, fileCtx *analyzer.FileContext)
 			FileType:    "dependency",
 			Description: dep.Description,
 			Remediation: dep.Remediation,
-			Tags:        []string{"dependency", string(dep.Library.Language)},
+			Tags:        dependencyTags(dep.Library),
+
+			EvidenceKind: EvidenceDependency,
 		}
 
-		if dep.Library.QuantumSafe {
-			finding.Tags = append(finding.Tags, "pqc-ready")
+		// The command-line rules and then the configuration-file rules are
+		// checked as scanFile checks them for a match in a source file, so
+		// that --ignore, --ignore-category and --min-severity, and the same
+		// settings in a configuration file, remove a dependency finding they
+		// match. An ignore pattern is matched against the finding's ID, which
+		// starts with the pattern ID, as for a match in a source file.
+		if s.shouldIgnorePattern(finding.ID, finding.Category) {
+			continue
+		}
+		if finding.Severity < s.config.MinSeverity {
+			continue
+		}
+		if rule, ok := s.configRuleFor(finding); ok {
+			s.mu.Lock()
+			s.configWithheld[rule] = append(s.configWithheld[rule], finding)
+			s.mu.Unlock()
+			continue
 		}
 
 		s.mu.Lock()
@@ -915,8 +1957,6 @@ func (s *Scanner) scanDependencyFile(path string, fileCtx *analyzer.FileContext)
 			s.config.OnFinding(finding)
 		}
 	}
-
-	return nil
 }
 
 func (s *Scanner) meetsConfidenceThreshold(conf types.Confidence) bool {
@@ -930,8 +1970,9 @@ func (s *Scanner) meetsConfidenceThreshold(conf types.Confidence) bool {
 	}
 }
 
-// isNarrativeMention reports whether a match names an algorithm in text rather
-// than using it, and should therefore be withheld from the default report.
+// evidenceKind reports the evidence kind of a match and whether it names an
+// algorithm in text rather than using it, in which case it is withheld from
+// the default report.
 //
 // line is the full source line. f.Context is truncated to 120 characters for
 // display and must never be used for classification: the match offset would
@@ -940,9 +1981,9 @@ func (s *Scanner) meetsConfidenceThreshold(conf types.Confidence) bool {
 // Detected key material is exempt. A private key pasted into a comment is
 // still an exposed private key, and that is why the scan loop reads comments
 // containing "key" or "secret" at all.
-func (s *Scanner) isNarrativeMention(f types.Finding, line string, fileCtx *analyzer.FileContext) bool {
+func (s *Scanner) evidenceKind(f types.Finding, line string, fileCtx *analyzer.FileContext) (string, bool) {
 	if f.FindingType == types.FindingTypeSecret {
-		return false
+		return EvidenceKeyMaterial, false
 	}
 
 	mc := matchContext{
@@ -955,13 +1996,46 @@ func (s *Scanner) isNarrativeMention(f types.Finding, line string, fileCtx *anal
 		mc.FileType = string(fileCtx.FileType)
 	}
 
-	class, _ := classifyMatch(mc)
-	return class == evidenceNarrative
+	class, reason := classifyMatch(mc)
+	if class == evidenceNarrative {
+		return reason, true
+	}
+	return EvidenceOperational, false
+}
+
+// countByEvidence counts scanned, the deduplicated set of every finding the
+// scan produced including withheld ones, by evidence kind, and reports how
+// many of each kind are missing from reported.
+func countByEvidence(scanned, reported []Finding) (byKind, withheld map[string]int) {
+	byKind = make(map[string]int)
+	for _, f := range scanned {
+		byKind[f.EvidenceKind]++
+	}
+
+	shown := make(map[string]int)
+	for _, f := range reported {
+		shown[f.EvidenceKind]++
+	}
+
+	withheld = make(map[string]int)
+	for kind, n := range byKind {
+		if missing := n - shown[kind]; missing > 0 {
+			withheld[kind] = missing
+		}
+	}
+	return byKind, withheld
 }
 
 // shouldIncludeFinding applies noise reduction filters.
 // Returns false if the finding should be suppressed based on config.
 func (s *Scanner) shouldIncludeFinding(f types.Finding) bool {
+	// A trust finding is a decoded certificate whose key is listed, not an
+	// expression match that may be noise, so no filter below applies to it:
+	// a listed key in a documentation directory is still a listed key.
+	if f.IsTrust() {
+		return true
+	}
+
 	// Skip library import findings unless explicitly included
 	// These are low-value (just import statements, not actual crypto usage)
 	if !s.config.IncludeImports && f.Category == "Library Import" {
@@ -982,7 +2056,7 @@ func (s *Scanner) shouldIncludeFinding(f types.Finding) bool {
 	}
 
 	// Skip findings in files whose names indicate API docs or documentation
-	fileLower := strings.ToLower(f.File)
+	fileLower := strings.ToLower(s.relPath(f.File))
 	if strings.Contains(fileLower, "-documentation") || strings.Contains(fileLower, "-docs") ||
 		strings.Contains(fileLower, "_documentation") || strings.Contains(fileLower, "_docs") ||
 		strings.Contains(fileLower, "/docs/") || strings.Contains(fileLower, "/documentation/") {
@@ -1009,6 +2083,29 @@ func (s *Scanner) shouldIgnorePattern(id, category string) bool {
 	}
 
 	return false
+}
+
+// configRuleFor reports which configuration-file setting, if any, removes f,
+// checking them in the order the report attributes them.
+func (s *Scanner) configRuleFor(f Finding) (int, bool) {
+	rules := s.config.ConfigFile
+	if rules == nil {
+		return 0, false
+	}
+	for _, ignore := range rules.IgnoreIDs {
+		if config.MatchesPattern(f.ID, ignore) {
+			return configRulePatterns, true
+		}
+	}
+	for _, ignoreCat := range rules.IgnoreCategories {
+		if config.MatchesCategory(f.Category, ignoreCat) {
+			return configRuleCategories, true
+		}
+	}
+	if rules.HasMinSeverity && f.Severity < rules.MinSeverity {
+		return configRuleMinSeverity, true
+	}
+	return 0, false
 }
 
 func (s *Scanner) calculateSummary() Summary {
@@ -1111,6 +2208,9 @@ func (s *Scanner) generateInsights() []Insight {
 		for lib := range libs {
 			libList = append(libList, lib)
 		}
+		// Go randomises map iteration order, so without this sort two scans
+		// of the same tree could list the libraries in different orders.
+		sort.Strings(libList)
 		insights = append(insights, Insight{
 			Type:        "dependency_update",
 			Title:       fmt.Sprintf("Crypto Libraries Need PQC Upgrade (%d libraries)", len(libs)),
@@ -1155,13 +2255,15 @@ func isGitURL(s string) bool {
 }
 
 // deduplicateFindings removes near-duplicate findings
-// Keeps the highest priority finding for each file+line+category combination
+// Keeps the highest priority finding for each file+line+category combination,
+// and for a dependency finding, for each file and library
 func (s *Scanner) deduplicateFindings(findings []Finding) []Finding {
 	if len(findings) == 0 {
 		return findings
 	}
 
-	// Key: file:line:category -> best finding.
+	// Key: file:line:category -> best finding, with the package added for a
+	// dependency finding.
 	//
 	// The result used to be built by ranging over this map, and Go randomises
 	// map iteration order, so two scans of an unchanged tree emitted the same
@@ -1174,6 +2276,13 @@ func (s *Scanner) deduplicateFindings(findings []Finding) []Finding {
 
 	for _, f := range findings {
 		key := fmt.Sprintf("%s:%d:%s", f.File, f.Line, f.Category)
+		// Every dependency finding is put on line 1 of its manifest, whichever
+		// line names the library, so file, line and category are the same for
+		// each library a manifest lists. The package tells them apart, and a
+		// library the manifest names twice is still one finding.
+		if f.FindingType == types.FindingTypeDependency {
+			key += ":" + f.Match
+		}
 
 		existing, exists := seen[key]
 		if !exists {
@@ -1205,6 +2314,39 @@ func betterRepresentative(a, b Finding) bool {
 		return !a.Narrative
 	}
 	return a.Priority() > b.Priority()
+}
+
+// skip records a file left out of the scan because it looks minified or
+// generated, because it is a dependency manifest the scanner has no reader
+// for, or because it is a report CryptoScan wrote, with the reason given.
+func (s *Scanner) skip(path, reason string) {
+	s.mu.Lock()
+	s.skipped = append(s.skipped, SkippedFile{File: path, Reason: reason})
+	s.mu.Unlock()
+}
+
+// minifiedNameSuffix returns the suffix that marks nameLower, a lowercased
+// file name, as minified, or "" when it has none.
+func minifiedNameSuffix(nameLower string) string {
+	for _, suffix := range []string{".min.js", ".min.css", "-min.js", "-min.css"} {
+		if strings.HasSuffix(nameLower, suffix) {
+			return suffix
+		}
+	}
+	return ""
+}
+
+// averageLineLength returns the mean length of lines in bytes, rounded down,
+// as isMinifiedFile computes it.
+func averageLineLength(lines []string) int {
+	if len(lines) == 0 {
+		return 0
+	}
+	total := 0
+	for _, line := range lines {
+		total += len(line)
+	}
+	return total / len(lines)
 }
 
 // isMinifiedFile detects minified code by checking line characteristics
